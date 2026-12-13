@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="Σάρωση barcode τροφίμων με βαθμολογία, Nutri-Score, NOVA και πρόσθετα.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Σαρωτής Τροφίμων</title>
+<style>
+:root{
+  --bg:#0b0f14; --card:#131a23; --card2:#18212c; --line:rgba(255,255,255,.07);
+  --text:#e9eef5; --muted:#8c99a9; --accent:#34d399; --accent2:#22d3ee;
+  --ex:#22c55e; --good:#84cc16; --mid:#f59e0b; --bad:#ef4444;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:16px;line-height:1.4}
+body{min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+a{color:var(--accent2)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:rgba(11,15,20,.85);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px;flex:1}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;color:#06231a;font-weight:900;font-size:15px}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;font-size:18px;cursor:pointer}
+main{padding:14px 14px 0;max-width:640px;margin:0 auto}
+.view{display:none;animation:fade .18s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.muted{color:var(--muted)} .small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;
+  padding:13px 16px;font-weight:650;cursor:pointer;background:var(--card2);border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#10b981);color:#052016;border:0}
+.btn.block{width:100%}
+.row{display:flex;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* scanner */
+.cam{position:relative;aspect-ratio:3/4;max-height:58dvh;width:100%;border-radius:22px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 0%,#17222e,#0a0e13);border:1px solid var(--line);margin-bottom:12px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;left:10%;right:10%;top:32%;height:30%;border-radius:16px;
+  box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
+.cam .frame::before,.cam .frame::after{content:"";position:absolute;inset:0;border-radius:16px;
+  border:3px solid transparent;border-image:none}
+.corner{position:absolute;width:28px;height:28px;border-color:var(--accent);border-style:solid;border-width:0}
+.c1{left:-2px;top:-2px;border-left-width:4px;border-top-width:4px;border-top-left-radius:16px}
+.c2{right:-2px;top:-2px;border-right-width:4px;border-top-width:4px;border-top-right-radius:16px}
+.c3{left:-2px;bottom:-2px;border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:16px}
+.c4{right:-2px;bottom:-2px;border-right-width:4px;border-bottom-width:4px;border-bottom-right-radius:16px}
+.laser{position:absolute;left:6%;right:6%;height:2px;top:50%;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 12px var(--accent);animation:laser 1.6s ease-in-out infinite;display:none}
+.cam.live .laser{display:block}
+.cam:not(.live) .frame{box-shadow:none;opacity:.5}
+@keyframes laser{0%,100%{top:12%}50%{top:88%}}
+.cam .msg{position:absolute;inset:auto 0 16px 0;text-align:center;color:#cfd8e3;font-size:14px;padding:0 20px;text-shadow:0 1px 6px #000}
+.cam .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.cam.live .idle{display:none}
+.bars{display:flex;gap:4px;height:56px;align-items:stretch;justify-content:center;margin-bottom:14px;opacity:.9}
+.bars i{display:block;background:#dfe7ef;border-radius:1px}
+.manual{display:flex;gap:8px}
+.manual input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+  font-size:17px;letter-spacing:1px;outline:none}
+.manual input:focus{border-color:var(--accent)}
+
+/* lists */
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;cursor:pointer;position:relative}
+.item:active{background:var(--card2)}
+.item+.item{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+.thumb{width:52px;height:52px;border-radius:12px;background:#fff;object-fit:contain;flex:none;display:grid;place-items:center;font-size:24px;overflow:hidden}
+.thumb.ph{background:var(--card2)}
+.item .t{flex:1;min-width:0}
+.item .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .b{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;min-width:44px;text-align:center;font-weight:800;border-radius:12px;padding:6px 8px;font-size:15px;color:#08110c}
+.del{flex:none;width:32px;height:32px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:650}
+.search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;outline:none}
+.empty{text-align:center;padding:34px 12px;color:var(--muted)}
+.empty .e{font-size:40px;margin-bottom:8px}
+
+/* product */
+.hero{display:flex;gap:14px;align-items:center}
+.hero img,.hero .ph{width:96px;height:96px;border-radius:16px;background:#fff;object-fit:contain;flex:none}
+.hero .ph{background:var(--card2);display:grid;place-items:center;font-size:36px}
+.hero h3{margin:0 0 4px;font-size:19px;line-height:1.25}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+.scorebox{display:flex;gap:16px;align-items:center}
+.ring{position:relative;width:112px;height:112px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .v b{font-size:34px;line-height:1;display:block}
+.ring .v span{font-size:12px;color:var(--muted)}
+.slabel{font-size:24px;font-weight:800;margin-bottom:6px}
+.parts{font-size:13px;color:var(--muted);display:grid;gap:3px}
+.note{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--card2);color:#d6dee8}
+.badges{display:grid;grid-template-columns:1.6fr 1fr 1.6fr;gap:8px}
+.badge{background:var(--card2);border-radius:14px;padding:10px 8px;text-align:center}
+.badge .l{font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.ns{display:flex;justify-content:center;gap:2px}
+.ns span{width:17px;height:24px;border-radius:5px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;opacity:.28}
+.ns span.on{opacity:1;transform:scale(1.25);box-shadow:0 0 0 2px var(--card2);z-index:1}
+.nova{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;font-weight:900;color:#fff;font-size:17px}
+.na{font-size:13px;color:var(--muted);line-height:24px}
+.nrow{display:flex;align-items:center;gap:10px;padding:9px 0}
+.nrow+.nrow{border-top:1px solid var(--line)}
+.nrow .k{flex:1}
+.nrow .q{font-weight:650;font-variant-numeric:tabular-nums}
+.nrow .lv{font-size:12px;color:var(--muted);min-width:62px;text-align:right}
+.adds .nrow .k small{display:block;color:var(--muted);font-size:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
+details summary{cursor:pointer;color:var(--muted);font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.8s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{display:flex;gap:12px;align-items:center;justify-content:center;padding:40px 0;color:var(--muted)}
+.disc{font-size:12px;color:var(--muted);text-align:center;padding:6px 10px 18px}
+
+/* tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;
+  background:rgba(14,19,26,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.tab{flex:1;max-width:160px;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:12px;padding:6px 0;border-radius:14px;cursor:pointer}
+.tab .i{font-size:21px;line-height:1}
+.tab.on{color:var(--text)}
+.tab.on .i{filter:drop-shadow(0 0 8px rgba(52,211,153,.6))}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:#e9eef5;color:#0b0f14;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;
+  transition:.25s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.legend{display:grid;gap:8px;font-size:14px}
+.legend div{display:flex;gap:10px;align-items:center}
+.sw{width:14px;height:14px;border-radius:4px;flex:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="iconbtn" id="backBtn" style="display:none" aria-label="Πίσω">←</button>
+  <div class="logo" id="logo">✓</div>
+  <h1 id="title">Σαρωτής Τροφίμων</h1>
+  <button class="iconbtn" id="refreshBtn" style="display:none" aria-label="Ανανέωση">↻</button>
+</header>
+
+<main>
+  <!-- ΣΑΡΩΣΗ -->
+  <section class="view on" id="v-scan">
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted></video>
+      <div class="idle">
+        <div>
+          <div class="bars" id="bars"></div>
+          <div style="font-weight:700;font-size:18px;margin-bottom:6px">Σκάναρε ένα προϊόν</div>
+          <div class="muted small">Στόχευσε το barcode μέσα στο πλαίσιο</div>
+        </div>
+      </div>
+      <div class="frame"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><span class="laser"></span></div>
+      <div class="msg" id="camMsg"></div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn primary" id="camBtn" style="flex:1">📷 Έναρξη κάμερας</button>
+      <button class="btn" id="torchBtn" style="display:none" aria-label="Φακός">🔦</button>
+      <button class="btn" id="photoBtn" aria-label="Από φωτογραφία">🖼️</button>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+    </div>
+
+    <form class="manual" id="manualForm" autocomplete="off">
+      <input id="manualInput" inputmode="numeric" pattern="[0-9]*" maxlength="14" placeholder="ή γράψε το barcode…">
+      <button class="btn" type="submit">Αναζήτηση</button>
+    </form>
+
+    <div class="card" id="recentCard" style="margin-top:14px;display:none">
+      <h2>Πρόσφατα</h2>
+      <div id="recentList"></div>
+    </div>
+  </section>
+
+  <!-- ΠΡΟΪΟΝ -->
+  <section class="view" id="v-product"></section>
+
+  <!-- ΙΣΤΟΡΙΚΟ -->
+  <section class="view" id="v-history">
+    <input class="search" id="histSearch" type="search" placeholder="🔎 Αναζήτηση στο ιστορικό">
+    <div class="chips" id="chips"></div>
+    <div class="card" style="padding:6px"><div id="histList"></div></div>
+    <button class="btn block" id="clearAll" style="margin-bottom:12px">🗑️ Διαγραφή ιστορικού</button>
+  </section>
+
+  <!-- ΠΛΗΡΟΦΟΡΙΕΣ -->
+  <section class="view" id="v-about">
+    <div class="card">
+      <h2>Πώς βγαίνει ο βαθμός</h2>
+      <div class="legend">
+        <div><span class="sw" style="background:var(--ex)"></span><b>75–100</b>&nbsp;Εξαιρετικό</div>
+        <div><span class="sw" style="background:var(--good)"></span><b>50–74</b>&nbsp;Καλό</div>
+        <div><span class="sw" style="background:var(--mid)"></span><b>25–49</b>&nbsp;Μέτριο</div>
+        <div><span class="sw" style="background:var(--bad)"></span><b>0–24</b>&nbsp;Κακό</div>
+      </div>
+      <p class="small muted" style="margin-bottom:0">
+        <b>60 βαθμοί</b> από τη διατροφική αξία (Nutri-Score, ή από τα θρεπτικά αν λείπει),
+        <b>30 βαθμοί</b> από τα πρόσθετα (🔴 −15, 🟠 −5) και
+        <b>10 βαθμοί</b> από τον βαθμό επεξεργασίας (NOVA).
+        Αν υπάρχει πρόσθετο υψηλού κινδύνου 🔴, ο βαθμός δεν ξεπερνά το 49.
+      </p>
+    </div>
+    <div class="card">
+      <h2>Θρεπτικά ανά 100 γρ.</h2>
+      <p class="small muted" style="margin:0">Τα όρια 🟢🟠🔴 για λιπαρά, κορεσμένα, σάκχαρα και αλάτι ακολουθούν τα δημόσια όρια «φαναριών» της βρετανικής FSA (άλλα όρια για τα ποτά, ανά 100 ml).</p>
+    </div>
+    <div class="card">
+      <h2>Δεδομένα</h2>
+      <p class="small muted" style="margin-top:0">Τα προϊόντα έρχονται από την <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ανοιχτή βάση, άδεια ODbL). Αν ένα προϊόν λείπει, μπορείς να το προσθέσεις εκεί.</p>
+      <p class="small muted">Όλα αποθηκεύονται μόνο στο κινητό σου. Δεν υπάρχει λογαριασμός ούτε διακομιστής.</p>
+      <div class="small" id="storageInfo"></div>
+    </div>
+    <p class="disc">⚠️ Η βαθμολογία βγαίνει από δημόσιους κανόνες (Nutri-Score, NOVA, πρόσθετα) και είναι ενδεικτική. Δεν αποτελεί ιατρική ή διατροφική συμβουλή.</p>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab on" data-tab="scan"><span class="i">📷</span>Σάρωση</button>
+  <button class="tab" data-tab="history"><span class="i">🕘</span>Ιστορικό</button>
+  <button class="tab" data-tab="about"><span class="i">ℹ️</span>Πληροφορίες</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ Βοηθητικά ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d = 1) => Number(n).toLocaleString('el-GR', {maximumFractionDigits: d});
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2600); }
+
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){
+    try{ localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch(e){ pruneOld(); try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e2){ return false; } }
+  },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const P_KEY = c => 'bs:p:' + c;
+const H_KEY = 'bs:h';
+function getHistory(){ return LS.get(H_KEY, []); }
+function setHistory(h){ LS.set(H_KEY, h); }
+function pruneOld(){
+  // αν γεμίσει ο χώρος, σβήνει τα 20 παλαιότερα
+  try{
+    const h = getHistory(); const drop = h.splice(Math.max(0, h.length - 20));
+    drop.forEach(c => localStorage.removeItem(P_KEY(c)));
+    localStorage.setItem(H_KEY, JSON.stringify(h));
+  }catch(e){}
+}
+
+/* ============ Πρόσθετα (Ε) ============ 0=🟢 χαμηλός, 1=🟠 μέτριος, 2=🔴 υψηλός */
+const ADD = {
+E100:[0,'Κουρκουμίνη'],E101:[0,'Ριβοφλαβίνη'],E102:[2,'Ταρτραζίνη'],E104:[2,'Κίτρινο κινολίνης'],E110:[2,'Κίτρινο ηλιοβασιλέματος'],
+E120:[1,'Καρμίνιο'],E122:[2,'Αζορουβίνη'],E123:[2,'Αμάρανθο'],E124:[2,'Ponceau 4R'],E127:[2,'Ερυθροσίνη'],E129:[2,'Κόκκινο Allura'],
+E131:[1,'Μπλε πατέντε V'],E132:[1,'Ινδικοκαρμίνιο'],E133:[1,'Μπλε λαμπρό FCF'],E140:[0,'Χλωροφύλλες'],E141:[0,'Χλωροφύλλες χαλκού'],
+E142:[1,'Πράσινο S'],E150a:[0,'Καραμέλα (απλή)'],E150b:[1,'Καραμέλα καυστικού θειώδους'],E150c:[1,'Καραμέλα αμμωνίας'],
+E150d:[1,'Καραμέλα θειώδους αμμωνίας'],E151:[2,'Μαύρο λαμπρό'],E153:[1,'Φυτικός άνθρακας'],E155:[2,'Καφέ HT'],
+E160a:[0,'Καροτένια'],E160b:[1,'Ανάτο'],E160c:[0,'Εκχύλισμα πάπρικας'],E160d:[0,'Λυκοπένιο'],E160e:[0,'Απο-καροτενάλη'],
+E161b:[0,'Λουτεΐνη'],E162:[0,'Κόκκινο παντζαριού'],E163:[0,'Ανθοκυανίνες'],E170:[0,'Ανθρακικό ασβέστιο'],
+E171:[2,'Διοξείδιο του τιτανίου'],E172:[1,'Οξείδια σιδήρου'],E173:[2,'Αλουμίνιο'],
+E200:[0,'Σορβικό οξύ'],E202:[0,'Σορβικό κάλιο'],E210:[1,'Βενζοϊκό οξύ'],E211:[1,'Βενζοϊκό νάτριο'],E212:[1,'Βενζοϊκό κάλιο'],
+E213:[1,'Βενζοϊκό ασβέστιο'],E214:[1,'Παραβένιο'],E215:[1,'Παραβένιο'],E218:[1,'Παραβένιο'],E219:[1,'Παραβένιο'],
+E220:[1,'Διοξείδιο του θείου'],E221:[1,'Θειώδες νάτριο'],E222:[1,'Όξινο θειώδες νάτριο'],E223:[1,'Μεταδιθειώδες νάτριο'],
+E224:[1,'Μεταδιθειώδες κάλιο'],E226:[1,'Θειώδες ασβέστιο'],E227:[1,'Όξινο θειώδες ασβέστιο'],E228:[1,'Όξινο θειώδες κάλιο'],
+E234:[0,'Νισίνη'],E235:[1,'Ναταμυκίνη'],E239:[2,'Εξαμεθυλενοτετραμίνη'],E242:[1,'Διμεθυλοδικαρβονικό'],
+E249:[2,'Νιτρώδες κάλιο'],E250:[2,'Νιτρώδες νάτριο'],E251:[2,'Νιτρικό νάτριο'],E252:[2,'Νιτρικό κάλιο'],
+E260:[0,'Οξικό οξύ'],E261:[0,'Οξικό κάλιο'],E262:[0,'Οξικά νάτρια'],E263:[0,'Οξικό ασβέστιο'],E270:[0,'Γαλακτικό οξύ'],
+E280:[1,'Προπιονικό οξύ'],E281:[1,'Προπιονικό νάτριο'],E282:[1,'Προπιονικό ασβέστιο'],E283:[1,'Προπιονικό κάλιο'],
+E290:[0,'Διοξείδιο του άνθρακα'],E296:[0,'Μηλικό οξύ'],E297:[0,'Φουμαρικό οξύ'],
+E300:[0,'Ασκορβικό οξύ (βιτ. C)'],E301:[0,'Ασκορβικό νάτριο'],E302:[0,'Ασκορβικό ασβέστιο'],E304:[0,'Ασκορβυλοπαλμιτικό'],
+E306:[0,'Τοκοφερόλες (βιτ. E)'],E307:[0,'Άλφα-τοκοφερόλη'],E308:[0,'Γάμμα-τοκοφερόλη'],E309:[0,'Δέλτα-τοκοφερόλη'],
+E310:[1,'Γαλλικός προπυλεστέρας'],E315:[0,'Ερυθορβικό οξύ'],E316:[0,'Ερυθορβικό νάτριο'],E319:[2,'TBHQ'],E320:[2,'BHA'],E321:[1,'BHT'],
+E322:[0,'Λεκιθίνες'],E325:[0,'Γαλακτικό νάτριο'],E326:[0,'Γαλακτικό κάλιο'],E327:[0,'Γαλακτικό ασβέστιο'],
+E330:[0,'Κιτρικό οξύ'],E331:[0,'Κιτρικά νάτρια'],E332:[0,'Κιτρικά κάλια'],E333:[0,'Κιτρικά ασβέστια'],E334:[0,'Τρυγικό οξύ'],
+E335:[0,'Τρυγικά νάτρια'],E336:[0,'Τρυγικά κάλια'],E338:[1,'Φωσφορικό οξύ'],E339:[1,'Φωσφορικά νάτρια'],E340:[1,'Φωσφορικά κάλια'],
+E341:[1,'Φωσφορικά ασβέστια'],E343:[1,'Φωσφορικά μαγνήσια'],E385:[1,'EDTA'],E392:[0,'Εκχύλισμα δεντρολίβανου'],
+E400:[0,'Αλγινικό οξύ'],E401:[0,'Αλγινικό νάτριο'],E402:[0,'Αλγινικό κάλιο'],E404:[0,'Αλγινικό ασβέστιο'],E405:[0,'Αλγινική προπυλενογλυκόλη'],
+E406:[0,'Άγαρ'],E407:[1,'Καραγενάνη'],E407a:[1,'Επεξεργασμένα φύκη Eucheuma'],E410:[0,'Κόμμι χαρουπιού'],E412:[0,'Κόμμι γκουάρ'],
+E413:[0,'Τραγακάνθη'],E414:[0,'Αραβικό κόμμι'],E415:[0,'Ξανθάνη'],E416:[1,'Κόμμι καράγια'],E417:[0,'Κόμμι τάρα'],E418:[0,'Γκελάνη'],
+E420:[0,'Σορβιτόλη'],E421:[0,'Μαννιτόλη'],E422:[0,'Γλυκερίνη'],E425:[1,'Κονιάκ (γλυκομαννάνη)'],
+E432:[1,'Πολυσορβικό 20'],E433:[1,'Πολυσορβικό 80'],E434:[1,'Πολυσορβικό 40'],E435:[1,'Πολυσορβικό 60'],E436:[1,'Πολυσορβικό 65'],
+E440:[0,'Πηκτίνες'],E442:[1,'Φωσφατίδια αμμωνίου'],E450:[1,'Διφωσφορικά'],E451:[1,'Τριφωσφορικά'],E452:[1,'Πολυφωσφορικά'],
+E460:[0,'Κυτταρίνη'],E461:[0,'Μεθυλοκυτταρίνη'],E463:[0,'Υδροξυπροπυλοκυτταρίνη'],E464:[0,'Υδροξυπροπυλομεθυλοκυτταρίνη'],
+E466:[1,'Καρβοξυμεθυλοκυτταρίνη'],E471:[1,'Μονο- & διγλυκερίδια λιπαρών οξέων'],E472:[0,'Εστέρες μονο-/διγλυκεριδίων'],
+E472e:[1,'DATEM'],E473:[0,'Σακχαροεστέρες'],E475:[0,'Πολυγλυκεριδικοί εστέρες'],E476:[1,'PGPR'],E477:[0,'Εστέρες προπυλενογλυκόλης'],
+E481:[0,'Στεατοϋλο-γαλακτυλικό νάτριο'],E482:[0,'Στεατοϋλο-γαλακτυλικό ασβέστιο'],E491:[1,'Μονοστεατικό σορβιτάνιο'],E492:[1,'Τριστεατικό σορβιτάνιο'],
+E500:[0,'Ανθρακικά νάτρια (σόδα)'],E501:[0,'Ανθρακικά κάλια'],E503:[0,'Ανθρακικά αμμώνια'],E504:[0,'Ανθρακικά μαγνήσια'],
+E507:[0,'Υδροχλωρικό οξύ'],E508:[0,'Χλωριούχο κάλιο'],E509:[0,'Χλωριούχο ασβέστιο'],E511:[0,'Χλωριούχο μαγνήσιο'],
+E516:[0,'Θειικό ασβέστιο'],E520:[2,'Θειικό αργίλιο'],E521:[2,'Θειικό αργιλιονάτριο'],E522:[2,'Θειικό αργιλιοκάλιο'],E523:[2,'Θειικό αργιλιαμμώνιο'],
+E524:[0,'Υδροξείδιο του νατρίου'],E525:[0,'Υδροξείδιο του καλίου'],E541:[2,'Φωσφορικό αργιλιονάτριο'],
+E551:[1,'Διοξείδιο του πυριτίου'],E552:[1,'Πυριτικό ασβέστιο'],E553b:[1,'Τάλκης'],E554:[2,'Πυριτικό αργιλιονάτριο'],
+E555:[2,'Πυριτικό αργιλιοκάλιο'],E556:[2,'Πυριτικό αργιλιασβέστιο'],E559:[2,'Πυριτικό αργίλιο'],
+E570:[0,'Λιπαρά οξέα'],E575:[0,'Γλυκονο-δέλτα-λακτόνη'],E579:[0,'Γλυκονικός σίδηρος'],E586:[1,'4-Εξυλορεσορκινόλη'],
+E620:[1,'Γλουταμινικό οξύ'],E621:[1,'Γλουταμινικό μονονάτριο'],E622:[1,'Γλουταμινικό κάλιο'],E623:[1,'Γλουταμινικό ασβέστιο'],
+E625:[1,'Γλουταμινικό μαγνήσιο'],E627:[1,'Γουανυλικό δινάτριο'],E631:[1,'Ινοσινικό δινάτριο'],E635:[1,'Ριβονουκλεοτίδια νατρίου'],
+E640:[0,'Γλυκίνη'],E900:[1,'Διμεθυλοπολυσιλοξάνη'],E901:[0,'Κερί μέλισσας'],E903:[0,'Κερί καρναούβης'],E904:[0,'Σέλακ'],E905:[1,'Παραφίνη'],
+E920:[0,'L-κυστεΐνη'],E938:[0,'Αργό'],E941:[0,'Άζωτο'],E942:[0,'Υποξείδιο του αζώτου'],E948:[0,'Οξυγόνο'],
+E950:[1,'Ακεσουλφάμη K'],E951:[1,'Ασπαρτάμη'],E952:[1,'Κυκλαμικό οξύ'],E953:[0,'Ισομαλτιτόλη'],E954:[1,'Σακχαρίνη'],
+E955:[1,'Σουκραλόζη'],E957:[0,'Θαυματίνη'],E959:[1,'Νεοεσπεριδίνη DC'],E960:[0,'Γλυκοζίτες στεβιόλης'],E961:[1,'Νεοτάμη'],
+E962:[1,'Άλας ασπαρτάμης-ακεσουλφάμης'],E965:[0,'Μαλτιτόλη'],E966:[0,'Λακτιτόλη'],E967:[0,'Ξυλιτόλη'],E968:[1,'Ερυθριτόλη'],
+E999:[1,'Εκχύλισμα κουιλάγιας'],E1103:[0,'Ιμβερτάση'],E1105:[0,'Λυσοζύμη'],E1200:[0,'Πολυδεξτρόζη'],
+E1404:[0,'Τροποποιημένο άμυλο'],E1410:[0,'Τροποποιημένο άμυλο'],E1412:[0,'Τροποποιημένο άμυλο'],E1413:[0,'Τροποποιημένο άμυλο'],
+E1414:[0,'Τροποποιημένο άμυλο'],E1420:[0,'Τροποποιημένο άμυλο'],E1422:[0,'Τροποποιημένο άμυλο'],E1440:[0,'Τροποποιημένο άμυλο'],
+E1442:[0,'Τροποποιημένο άμυλο'],E1450:[0,'Τροποποιημένο άμυλο'],E1451:[0,'Τροποποιημένο άμυλο'],
+E1505:[0,'Κιτρικός τριαιθυλεστέρας'],E1518:[0,'Τριακετίνη'],E1520:[1,'Προπυλενογλυκόλη']
+};
+const RISK = [{e:'🟢',t:'Χαμηλός κίνδυνος'},{e:'🟠',t:'Μέτριος κίνδυνος'},{e:'🔴',t:'Υψηλός κίνδυνος'}];
+
+function parseAdditives(tags){
+  const out = [], seen = new Set();
+  (tags || []).forEach(tag => {
+    let c = String(tag).replace(/^[a-z]{2}:/, '').toUpperCase();
+    if(!/^E\d/.test(c)) return;
+    c = 'E' + c.slice(1).toLowerCase();               // π.χ. E150d
+    const m1 = c.match(/^E\d+[a-f]?/), m2 = c.match(/^E\d+/);
+    const key = ADD[c] ? c : (m1 && ADD[m1[0]] ? m1[0] : (m2 && ADD[m2[0]] ? m2[0] : null));
+    const show = (m1 ? m1[0] : c);
+    if(seen.has(show)) return; seen.add(show);
+    if(key) out.push({code: show, level: ADD[key][0], name: ADD[key][1], known: true});
+    else out.push({code: show, level: 1, name: 'Χωρίς αξιολόγηση στη λίστα', known: false});
+  });
+  return out.sort((a, b) => b.level - a.level);
+}
+
+/* ============ Θρεπτικά ============ */
+function isDrink(p){
+  const c = p.categories_tags || [];
+  return c.includes('en:beverages') && !c.includes('en:plant-based-foods') ||
+         c.some(t => /^en:(waters|sodas|juices|fruit-juices|carbonated-drinks|soft-drinks|iced-teas|energy-drinks)$/.test(t));
+}
+function num(v){ const n = parseFloat(v); return isFinite(n) ? n : null; }
+function nutrientRows(p){
+  const n = p.nutriments || {}; const drink = isDrink(p);
+  let kcal = num(n['energy-kcal_100g']);
+  if(kcal == null && num(n.energy_100g) != null) kcal = num(n.energy_100g) / 4.184;
+  let salt = num(n.salt_100g);
+  if(salt == null && num(n.sodium_100g) != null) salt = num(n.sodium_100g) * 2.5;
+  // [πράσινο ≤, κόκκινο >]
+  const T = drink
+    ? {kcal:[20,45], fat:[1.5,8.75], sat:[0.75,2.5], sug:[2.5,11.25], salt:[0.3,0.75]}
+    : {kcal:[160,360], fat:[3,17.5], sat:[1.5,5], sug:[5,22.5], salt:[0.3,1.5]};
+  const lvNeg = (v, t) => v == null ? null : v <= t[0] ? 0 : v > t[1] ? 2 : 1;
+  const rows = [
+    {k:'Ενέργεια', v:kcal, u:'kcal', lv:lvNeg(kcal, T.kcal), neg:true},
+    {k:'Λιπαρά', v:num(n.fat_100g), u:'γρ.', lv:lvNeg(num(n.fat_100g), T.fat), neg:true},
+    {k:'Κορεσμένα', v:num(n['saturated-fat_100g']), u:'γρ.', lv:lvNeg(num(n['saturated-fat_100g']), T.sat), neg:true},
+    {k:'Υδατάνθρακες', v:num(n.carbohydrates_100g), u:'γρ.', lv:null},
+    {k:'Σάκχαρα', v:num(n.sugars_100g), u:'γρ.', lv:lvNeg(num(n.sugars_100g), T.sug), neg:true},
+    {k:'Φυτικές ίνες', v:num(n.fiber_100g), u:'γρ.', lv: num(n.fiber_100g) == null ? null : num(n.fiber_100g) >= 3 ? 0 : num(n.fiber_100g) >= 1.5 ? 1 : 2, pos:true},
+    {k:'Πρωτεΐνες', v:num(n.proteins_100g), u:'γρ.', lv: num(n.proteins_100g) == null ? null : num(n.proteins_100g) >= 8 ? 0 : num(n.proteins_100g) >= 4 ? 1 : 2, pos:true},
+    {k:'Αλάτι', v:salt, u:'γρ.', lv:lvNeg(salt, T.salt), neg:true}
+  ];
+  return {drink, rows: rows.filter(r => r.v != null)};
+}
+const LVTXT_NEG = ['Χαμηλό','Μέτριο','Υψηλό'];
+const LVTXT_POS = ['Καλό','Λίγο','Ελάχιστο'];
+
+/* ============ Βαθμολογία 0–100 ============ */
+const NS_PTS = {a:60, b:46, c:32, d:16, e:4};
+const NOVA_PTS = {1:10, 2:8, 3:5, 4:1};
+function gradeOf(p){
+  const g = (p.nutriscore_grade || p.nutrition_grades || '').toLowerCase();
+  return /^[a-e]$/.test(g) ? g : null;
+}
+function ecoOf(p){
+  const g = (p.environmental_score_grade || p.ecoscore_grade || '').toLowerCase();
+  if(g === 'a-plus') return 'a';
+  return /^[a-e]$/.test(g) ? g : null;
+}
+function computeScore(p){
+  let partial = false;
+  // 1) Διατροφή (60)
+  let nut = null; const g = gradeOf(p);
+  if(g) nut = NS_PTS[g];
+  else {
+    const {rows} = nutrientRows(p);
+    const neg = rows.filter(r => r.neg && r.lv != null);
+    if(neg.length >= 3){
+      let pen = 0, bonus = 0;
+      neg.forEach(r => pen += r.lv);
+      rows.filter(r => r.pos && r.lv === 0).forEach(() => bonus++);
+      nut = Math.max(0, Math.min(60, 60 - pen * 7 * (5 / neg.length) + bonus * 4));
+      partial = true;
+    }
+  }
+  // 2) Πρόσθετα (30)
+  const adds = parseAdditives(p.additives_tags);
+  const reds = adds.filter(a => a.level === 2).length;
+  const oranges = adds.filter(a => a.level === 1 && a.known).length;
+  const unknown = adds.filter(a => !a.known).length;
+  let addPts = Math.max(0, 30 - reds * 15 - oranges * 5 - unknown * 2);
+  const hasIngr = !!(p.ingredients_text_el || p.ingredients_text || (p.additives_tags && p.additives_tags.length));
+  if(!hasIngr){ addPts = 22; partial = true; }
+  // 3) Επεξεργασία NOVA (10)
+  const nova = parseInt(p.nova_group, 10);
+  let novaPts = NOVA_PTS[nova];
+  if(novaPts == null){ novaPts = 5; partial = true; }
+
+  let score;
+  if(nut == null){ score = Math.round((addPts + novaPts) / 40 * 100 * 0.75); partial = true; }
+  else score = Math.round(nut + addPts + novaPts);
+  const capped = reds > 0 && score > 49;
+  if(capped) score = 49;
+  score = Math.max(0, Math.min(100, score));
+  return {score, ...labelOf(score), nut: nut == null ? null : Math.round(nut), addPts, novaPts, partial, capped, noNut: nut == null};
+}
+function labelOf(s){
+  if(s >= 75) return {label:'Εξαιρετικό', cls:'ex', color:'var(--ex)'};
+  if(s >= 50) return {label:'Καλό', cls:'good', color:'var(--good)'};
+  if(s >= 25) return {label:'Μέτριο', cls:'mid', color:'var(--mid)'};
+  return {label:'Κακό', cls:'bad', color:'var(--bad)'};
+}
+
+/* ============ Open Food Facts ============ */
+const OFF = 'https://world.openfoodfacts.org';
+const FIELDS = ['code','product_name','product_name_el','generic_name','brands','quantity','image_front_url','image_url',
+  'image_front_small_url','nutriscore_grade','nutrition_grades','nova_group','ecoscore_grade','environmental_score_grade',
+  'nutriments','additives_tags','categories_tags','allergens_tags','ingredients_text_el','ingredients_text','countries_tags'].join(',');
+const ALT_FIELDS = ['code','product_name','product_name_el','brands','image_front_small_url','nutriscore_grade','nutrition_grades',
+  'nova_group','nutriments','additives_tags','categories_tags','ingredients_text'].join(',');
+const KEEP_NUT = ['energy-kcal_100g','energy_100g','fat_100g','saturated-fat_100g','carbohydrates_100g','sugars_100g','fiber_100g','proteins_100g','salt_100g','sodium_100g'];
+
+function slim(p){
+  const n = {}; KEEP_NUT.forEach(k => { if(p.nutriments && p.nutriments[k] != null) n[k] = p.nutriments[k]; });
+  const o = {...p, nutriments: n};
+  delete o.countries_tags;
+  if(o.ingredients_text && o.ingredients_text_el) delete o.ingredients_text;
+  return o;
+}
+async function getJSON(url, ms = 15000){
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try{
+    const r = await fetch(url, {signal: ctl.signal});
+    if(r.status === 404) return {notFound: true};
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function fetchProduct(code){
+  const tries = [code];
+  if(code.length === 12) tries.push('0' + code);
+  if(code.length === 13 && code.startsWith('0')) tries.push(code.slice(1));
+  for(const c of tries){
+    const j = await getJSON(`${OFF}/api/v2/product/${c}.json?fields=${FIELDS}`);
+    if(j && j.product && (j.status === 1 || j.status === 'success' || j.product.code)) return slim({...j.product, code: j.product.code || c});
+  }
+  return null;
+}
+async function findAlternatives(p, myScore){
+  const cats = (p.categories_tags || []).filter(t => t.startsWith('en:'));
+  if(!cats.length) return [];
+  const tryCats = cats.slice(-2).reverse();
+  const found = new Map(); let calls = 0;
+  for(const cat of tryCats){
+    for(const country of ['en:greece', null]){
+      if(found.size >= 5 || calls >= 3) break;
+      calls++;
+      const url = `${OFF}/api/v2/search?categories_tags=${encodeURIComponent(cat)}` +
+        (country ? `&countries_tags=${encodeURIComponent(country)}` : '') +
+        `&fields=${ALT_FIELDS}&page_size=50&sort_by=popularity_key`;
+      let j; try{ j = await getJSON(url, 20000); }catch(e){ continue; }
+      (j && j.products || []).forEach(q => {
+        if(!q.code || q.code === p.code || found.has(q.code)) return;
+        const name = q.product_name_el || q.product_name; if(!name) return;
+        const s = computeScore(q);
+        if(s.partial && !gradeOf(q)) return;
+        if(s.score > myScore) found.set(q.code, {code:q.code, name, brands:q.brands || '', img:q.image_front_small_url || '', score:s.score});
+      });
+    }
+  }
+  return [...found.values()].sort((a, b) => b.score - a.score).slice(0, 6);
+}
+
+/* ============ Αποθήκευση / ιστορικό ============ */
+function saveProduct(p){
+  const s = computeScore(p);
+  const rec = {p, s: s.score, ts: Date.now()};
+  const old = LS.get(P_KEY(p.code));
+  if(old && old.alts) { rec.alts = old.alts; rec.altTs = old.altTs; }
+  LS.set(P_KEY(p.code), rec);
+  return rec;
+}
+function touchHistory(code){
+  const h = getHistory().filter(c => c !== code); h.unshift(code);
+  setHistory(h.slice(0, 500));
+}
+
+/* ============ Πλοήγηση ============ */
+let current = 'scan', currentCode = null;
+function show(view, push = true){
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === view));
+  const isP = view === 'product';
+  $('#backBtn').style.display = isP ? '' : 'none';
+  $('#refreshBtn').style.display = isP ? '' : 'none';
+  $('#logo').style.display = isP ? 'none' : '';
+  $('#title').textContent = isP ? 'Προϊόν' : view === 'history' ? 'Ιστορικό' : view === 'about' ? 'Πληροφορίες' : 'Σαρωτής Τροφίμων';
+  if(view !== 'scan') stopCam();
+  if(view === 'history') renderHistory();
+  if(view === 'scan') renderRecent();
+  if(view === 'about') renderStorage();
+  if(push && view !== current) history.pushState({view, code: currentCode}, '', isP ? '#' + currentCode : '#' + view);
+  current = view; window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', e => {
+  const st = e.state || {view: 'scan'};
+  if(st.view === 'product' && st.code){ openCode(st.code, {push: false}); }
+  else show(st.view || 'scan', false);
+});
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+$('#backBtn').addEventListener('click', () => history.length > 1 ? history.back() : show('scan'));
+$('#refreshBtn').addEventListener('click', () => currentCode && openCode(currentCode, {refresh: true, push: false}));
+
+/* ============ Άνοιγμα προϊόντος ============ */
+async function openCode(raw, opt = {}){
+  const code = String(raw).replace(/\D/g, '');
+  if(code.length < 6){ toast('Μη έγκυρο barcode'); return; }
+  currentCode = code;
+  const el = $('#v-product');
+  if(current !== 'product') show('product', opt.push !== false); else if(opt.push !== false) history.pushState({view:'product', code}, '', '#' + code);
+  const cached = LS.get(P_KEY(code));
+  if(cached && !opt.refresh){
+    touchHistory(code); renderProduct(cached); loadAlts(cached);
+    return;
+  }
+  if(!cached) el.innerHTML = `<div class="loading"><span class="spin"></span> Αναζήτηση ${esc(code)}…</div>`;
+  else toast('Ανανέωση…');
+  try{
+    const p = await fetchProduct(code);
+    if(currentCode !== code) return;
+    if(!p){ renderNotFound(code); return; }
+    const rec = saveProduct(p);
+    if(opt.refresh){ delete rec.alts; LS.set(P_KEY(p.code), rec); }
+    touchHistory(p.code); renderProduct(rec); loadAlts(rec, opt.refresh);
+    if(opt.refresh) toast('Ενημερώθηκε');
+  }catch(e){
+    if(currentCode !== code) return;
+    if(cached) { toast('Χωρίς σύνδεση — δείχνω την αποθηκευμένη έκδοση'); return; }
+    el.innerHTML = `<div class="card empty"><div class="e">📡</div><b>Δεν υπάρχει σύνδεση</b><p class="small">Δεν μπόρεσα να φτάσω την Open Food Facts. Δοκίμασε ξανά σε λίγο.</p>
+      <button class="btn primary" onclick="openCode('${code}',{push:false})">Δοκίμασε ξανά</button></div>`;
+  }
+}
+function renderNotFound(code){
+  $('#v-product').innerHTML = `<div class="card empty"><div class="e">🤷</div>
+    <b>Δεν βρέθηκε το προϊόν</b><p class="small">Το barcode <span class="code">${esc(code)}</span> δεν υπάρχει ακόμα στην Open Food Facts.</p>
+    <p class="small"><a href="${OFF}/cgi/product.pl?type=search_or_add&code=${esc(code)}" target="_blank" rel="noopener">Πρόσθεσέ το στην Open Food Facts ↗</a></p>
+    <button class="btn primary" onclick="show('scan')">📷 Νέα σάρωση</button></div>`;
+}
+
+const NS_COL = {a:'#038141', b:'#85bb2f', c:'#fecb02', d:'#ee8100', e:'#e63e11'};
+const NOVA_COL = {1:'#00aa00', 2:'#e6b800', 3:'#ff6600', 4:'#e60000'};
+function abcde(g){
+  return `<div class="ns">${'abcde'.split('').map(x => `<span class="${x === g ? 'on' : ''}" style="background:${NS_COL[x]}">${x.toUpperCase()}</span>`).join('')}</div>`;
+}
+function ring(score, color){
+  const R = 48, C = 2 * Math.PI * R, off = C * (1 - score / 100);
+  return `<div class="ring"><svg width="112" height="112" viewBox="0 0 112 112">
+    <circle cx="56" cy="56" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
+    <circle cx="56" cy="56" r="${R}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+    <div class="v"><div><b>${score}</b><span>/100</span></div></div></div>`;
+}
+const ALLERG = {'en:gluten':'Γλουτένη','en:milk':'Γάλα','en:eggs':'Αυγά','en:nuts':'Ξηροί καρποί','en:peanuts':'Αράπικα φιστίκια',
+  'en:soybeans':'Σόγια','en:fish':'Ψάρι','en:crustaceans':'Καρκινοειδή','en:molluscs':'Μαλάκια','en:celery':'Σέλινο',
+  'en:mustard':'Μουστάρδα','en:sesame-seeds':'Σουσάμι','en:sulphur-dioxide-and-sulphites':'Θειώδη','en:lupin':'Λούπινο'};
+
+function renderProduct(rec){
+  const p = rec.p, s = computeScore(p);
+  const name = p.product_name_el || p.product_name || p.generic_name || 'Άγνωστο προϊόν';
+  const img = p.image_front_url || p.image_url;
+  const g = gradeOf(p), eco = ecoOf(p), nova = parseInt(p.nova_group, 10);
+  const {drink, rows} = nutrientRows(p);
+  const adds = parseAdditives(p.additives_tags);
+  const allergens = (p.allergens_tags || []).map(a => ALLERG[a] || a.replace(/^[a-z]{2}:/, '').replace(/-/g, ' '));
+  const ingr = p.ingredients_text_el || p.ingredients_text;
+  const notes = [];
+  if(s.capped) notes.push('🔴 Περιέχει πρόσθετο υψηλού κινδύνου, οπότε ο βαθμός περιορίζεται στο 49.');
+  if(s.noNut) notes.push('ℹ️ Λείπουν διατροφικά στοιχεία· ο βαθμός είναι κατά προσέγγιση.');
+  else if(s.partial) notes.push('ℹ️ Κάποια στοιχεία λείπουν από την Open Food Facts· ο βαθμός είναι κατά προσέγγιση.');
+
+  $('#v-product').innerHTML = `
+  <div class="card hero">
+    ${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>🛒</div>'">` : '<div class="ph">🛒</div>'}
+    <div style="min-width:0">
+      <h3>${esc(name)}</h3>
+      <div class="muted small">${esc([p.brands, p.quantity].filter(Boolean).join(' · '))}</div>
+      <div class="code">${esc(p.code)}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="scorebox">
+      ${ring(s.score, s.color)}
+      <div>
+        <div class="slabel" style="color:${s.color}">${s.label}</div>
+        <div class="parts">
+          <span>🥗 Διατροφή: <b>${s.nut == null ? '—' : s.nut}</b>/60</span>
+          <span>🧪 Πρόσθετα: <b>${s.addPts}</b>/30</span>
+          <span>🏭 Επεξεργασία: <b>${s.novaPts}</b>/10</span>
+        </div>
+      </div>
+    </div>
+    ${notes.map(n => `<div class="note">${n}</div>`).join('')}
+  </div>
+
+  <div class="badges" style="margin-bottom:12px">
+    <div class="badge"><div class="l">Nutri-Score</div>${g ? abcde(g) : '<div class="na">Δεν υπάρχει</div>'}</div>
+    <div class="badge"><div class="l">NOVA</div>${nova >= 1 && nova <= 4 ? `<span class="nova" style="background:${NOVA_COL[nova]}">${nova}</span>` : '<div class="na">—</div>'}</div>
+    <div class="badge"><div class="l">Eco-score</div>${eco ? abcde(eco) : '<div class="na">Δεν υπάρχει</div>'}</div>
+  </div>
+
+  <div class="card">
+    <h2>Θρεπτικά ανά 100 ${drink ? 'ml' : 'γρ.'}</h2>
+    ${rows.length ? rows.map(r => `<div class="nrow">
+        <span>${r.lv == null ? '⚪' : RISK[r.lv].e}</span>
+        <span class="k">${r.k}</span>
+        <span class="q">${fmt(r.v, r.u === 'kcal' ? 0 : r.v < 1 ? 2 : 1)} ${r.u}</span>
+        <span class="lv">${r.lv == null ? '' : (r.pos ? LVTXT_POS : LVTXT_NEG)[r.lv]}</span>
+      </div>`).join('') : '<div class="muted small">Δεν υπάρχουν διατροφικά στοιχεία.</div>'}
+  </div>
+
+  <div class="card adds">
+    <h2>Πρόσθετα (${adds.length})</h2>
+    ${adds.length ? adds.map(a => `<div class="nrow">
+        <span>${RISK[a.level].e}</span>
+        <span class="k"><b>${esc(a.code)}</b> ${a.known ? esc(a.name) : ''}<small>${a.known ? RISK[a.level].t : esc(a.name)}</small></span>
+      </div>`).join('')
+      : `<div class="nrow"><span>🟢</span><span class="k">${ingr ? 'Χωρίς πρόσθετα' : 'Δεν υπάρχουν στοιχεία για τα συστατικά'}</span></div>`}
+  </div>
+
+  ${allergens.length ? `<div class="card"><h2>Αλλεργιογόνα</h2><div class="tags">${allergens.map(a => `<span class="tag">⚠️ ${esc(a)}</span>`).join('')}</div></div>` : ''}
+  ${ingr ? `<div class="card"><details><summary>📝 Συστατικά ▾</summary><p>${esc(ingr)}</p></details></div>` : ''}
+
+  <div class="card"><h2>Καλύτερες εναλλακτικές</h2><div id="alts"><div class="loading" style="padding:16px 0"><span class="spin"></span> Αναζήτηση…</div></div></div>
+
+  <p class="disc">Πηγή: <a href="${OFF}/product/${esc(p.code)}" target="_blank" rel="noopener">Open Food Facts</a> · αποθηκεύτηκε ${new Date(rec.ts).toLocaleDateString('el-GR')}<br>
+  ⚠️ Ενδεικτική βαθμολογία από δημόσιους κανόνες — όχι ιατρική συμβουλή.</p>`;
+}
+
+async function loadAlts(rec, force){
+  const box = () => $('#alts');
+  const code = rec.p.code;
+  const fresh = rec.alts && rec.altTs && (Date.now() - rec.altTs < 7 * 864e5);
+  if(fresh && !force){ renderAlts(rec.alts); return; }
+  if(!navigator.onLine){ if(rec.alts) renderAlts(rec.alts); else if(box()) box().innerHTML = '<div class="muted small">Χρειάζεται σύνδεση για εναλλακτικές.</div>'; return; }
+  try{
+    const alts = await findAlternatives(rec.p, computeScore(rec.p).score);
+    const r2 = LS.get(P_KEY(code)) || rec; r2.alts = alts; r2.altTs = Date.now(); LS.set(P_KEY(code), r2);
+    if(currentCode === code) renderAlts(alts);
+  }catch(e){ if(currentCode === code && box()) box().innerHTML = '<div class="muted small">Δεν ήταν δυνατή η αναζήτηση.</div>'; }
+}
+function renderAlts(alts){
+  const b = $('#alts'); if(!b) return;
+  if(!alts.length){ b.innerHTML = '<div class="muted small">👍 Δεν βρέθηκαν προϊόντα της ίδιας κατηγορίας με καλύτερο βαθμό.</div>'; return; }
+  b.innerHTML = alts.map(x => itemHTML(x)).join('');
+  bindItems(b);
+}
+
+/* ============ Λίστες ============ */
+function itemHTML(x, withDel){
+  const l = labelOf(x.score);
+  return `<div class="item" data-code="${esc(x.code)}">
+    ${x.img ? `<img class="thumb" src="${esc(x.img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'thumb ph\\'>🛒</div>'">` : '<div class="thumb ph">🛒</div>'}
+    <div class="t"><div class="n">${esc(x.name)}</div><div class="b">${esc(x.brands || '')}${x.date ? ' · ' + x.date : ''}</div></div>
+    <span class="pill" style="background:${l.color}">${x.score}</span>
+    ${withDel ? `<button class="del" data-del="${esc(x.code)}" aria-label="Διαγραφή">✕</button>` : ''}
+  </div>`;
+}
+function bindItems(root){
+  root.querySelectorAll('.item').forEach(it => it.addEventListener('click', e => {
+    const d = e.target.closest('[data-del]');
+    if(d){ e.stopPropagation(); removeItem(d.dataset.del); return; }
+    openCode(it.dataset.code);
+  }));
+}
+function historyItems(){
+  return getHistory().map(c => {
+    const r = LS.get(P_KEY(c)); if(!r) return null;
+    const p = r.p; const s = computeScore(p).score;
+    return {code: c, name: p.product_name_el || p.product_name || 'Άγνωστο προϊόν', brands: p.brands,
+      img: p.image_front_small_url || p.image_front_url, score: s, date: new Date(r.ts).toLocaleDateString('el-GR', {day:'numeric', month:'short'})};
+  }).filter(Boolean);
+}
+let filter = 'all';
+function renderHistory(){
+  const all = historyItems(); const q = $('#histSearch').value.trim().toLowerCase();
+  const groups = [['all','Όλα'],['ex','Εξαιρετικό'],['good','Καλό'],['mid','Μέτριο'],['bad','Κακό']];
+  const cnt = k => k === 'all' ? all.length : all.filter(x => labelOf(x.score).cls === k).length;
+  $('#chips').innerHTML = groups.map(([k, t]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${t} · ${cnt(k)}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filter = c.dataset.f; renderHistory(); });
+  const list = all.filter(x => (filter === 'all' || labelOf(x.score).cls === filter) &&
+    (!q || (x.name + ' ' + (x.brands || '') + ' ' + x.code).toLowerCase().includes(q)));
+  const el = $('#histList');
+  el.innerHTML = list.length ? list.map(x => itemHTML(x, true)).join('')
+    : `<div class="empty"><div class="e">🧺</div>${all.length ? 'Κανένα προϊόν σε αυτό το φίλτρο.' : 'Δεν έχεις σκανάρει ακόμα κάτι.'}</div>`;
+  bindItems(el);
+  $('#clearAll').style.display = all.length ? '' : 'none';
+}
+$('#histSearch').addEventListener('input', renderHistory);
+function removeItem(code){
+  setHistory(getHistory().filter(c => c !== code)); LS.del(P_KEY(code));
+  renderHistory(); toast('Διαγράφηκε');
+}
+$('#clearAll').addEventListener('click', () => {
+  if(!confirm('Να διαγραφεί όλο το ιστορικό;')) return;
+  getHistory().forEach(c => LS.del(P_KEY(c))); setHistory([]); renderHistory(); toast('Το ιστορικό διαγράφηκε');
+});
+function renderRecent(){
+  const items = historyItems().slice(0, 4);
+  $('#recentCard').style.display = items.length ? '' : 'none';
+  $('#recentList').innerHTML = items.map(x => itemHTML(x)).join('');
+  bindItems($('#recentList'));
+}
+function renderStorage(){
+  let bytes = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith('bs:')) bytes += (localStorage.getItem(k) || '').length * 2; } }catch(e){}
+  $('#storageInfo').textContent = `📦 ${getHistory().length} προϊόντα · ${fmt(bytes / 1024, 0)} KB στο κινητό`;
+}
+
+/* ============ Σάρωση ============ */
+const video = $('#video');
+let stream = null, detector = null, scanning = false, loopT = null, torchOn = false;
+const hasBD = 'BarcodeDetector' in window;
+
+function validEAN(c){
+  if(![8, 12, 13, 14].includes(c.length)) return false;
+  const d = c.split('').map(Number), chk = d.pop();
+  let sum = 0; d.reverse().forEach((x, i) => sum += x * (i % 2 === 0 ? 3 : 1));
+  return (10 - sum % 10) % 10 === chk;
+}
+async function getDetector(){
+  if(detector) return detector;
+  const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+  let formats = want;
+  try{ const sup = await BarcodeDetector.getSupportedFormats(); const f = want.filter(x => sup.includes(x)); if(f.length) formats = f; }catch(e){}
+  detector = new BarcodeDetector({formats});
+  return detector;
+}
+function noBD(){
+  $('#camMsg').textContent = 'Ο browser δεν υποστηρίζει σάρωση. Γράψε τον αριθμό από κάτω.';
+  toast('Χρησιμοποίησε Chrome σε Android για σάρωση');
+}
+async function startCam(){
+  if(!hasBD){ noBD(); return; }
+  try{
+    await getDetector();
+    stream = await navigator.mediaDevices.getUserMedia({audio: false,
+      video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
+    video.srcObject = stream; await video.play();
+    $('#cam').classList.add('live'); $('#camMsg').textContent = 'Σημάδεψε το barcode…';
+    $('#camBtn').textContent = '⏹ Διακοπή';
+    scanning = true; tick();
+    const track = stream.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    $('#torchBtn').style.display = caps.torch ? '' : 'none';
+  }catch(e){
+    stopCam();
+    $('#camMsg').textContent = e.name === 'NotAllowedError' ? 'Δεν δόθηκε άδεια κάμερας. Επίτρεψέ τη από τις ρυθμίσεις του Chrome.' : 'Δεν άνοιξε η κάμερα.';
+  }
+}
+function stopCam(){
+  scanning = false; clearTimeout(loopT);
+  if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  video.srcObject = null; torchOn = false;
+  $('#cam').classList.remove('live'); $('#camBtn').textContent = '📷 Έναρξη κάμερας';
+  $('#torchBtn').style.display = 'none';
+}
+async function tick(){
+  if(!scanning) return;
+  try{
+    if(video.readyState >= 2){
+      const codes = await detector.detect(video);
+      for(const c of codes){
+        const v = (c.rawValue || '').replace(/\D/g, '');
+        if(validEAN(v)){ found(v); return; }
+      }
+    }
+  }catch(e){}
+  loopT = setTimeout(tick, 120);
+}
+function found(code){
+  if(navigator.vibrate) navigator.vibrate(60);
+  stopCam(); $('#camMsg').textContent = '';
+  openCode(code);
+}
+$('#camBtn').addEventListener('click', () => scanning ? stopCam() : startCam());
+$('#torchBtn').addEventListener('click', async () => {
+  if(!stream) return;
+  try{ torchOn = !torchOn; await stream.getVideoTracks()[0].applyConstraints({advanced: [{torch: torchOn}]}); }catch(e){ toast('Ο φακός δεν υποστηρίζεται'); }
+});
+$('#photoBtn').addEventListener('click', () => { if(!hasBD){ noBD(); return; } $('#photoInput').click(); });
+$('#photoInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    const det = await getDetector(); const bmp = await createImageBitmap(f);
+    const codes = await det.detect(bmp);
+    const hit = codes.map(c => (c.rawValue || '').replace(/\D/g, '')).find(validEAN) || (codes[0] && codes[0].rawValue);
+    if(hit) found(hit.replace(/\D/g, '')); else toast('Δεν βρέθηκε barcode στη φωτογραφία');
+  }catch(err){ toast('Δεν διαβάστηκε η φωτογραφία'); }
+});
+$('#manualForm').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('#manualInput').value.replace(/\D/g, '');
+  if(v.length < 6){ toast('Γράψε τουλάχιστον 6 ψηφία'); return; }
+  $('#manualInput').value = ''; $('#manualInput').blur(); openCode(v);
+});
+document.addEventListener('visibilitychange', () => { if(document.hidden) stopCam(); });
+
+/* διακοσμητικό barcode */
+(() => { const w = [3,1,2,1,4,1,1,3,2,1,1,2,3,1,2,1,1,4,1,2,1,3]; $('#bars').innerHTML = w.map((x, i) => `<i style="width:${x * 2}px;${i % 2 ? 'background:transparent' : ''}"></i>`).join(''); })();
+
+/* ============ Εκκίνηση ============ */
+(function init(){
+  const h = location.hash.slice(1);
+  history.replaceState({view: 'scan'}, '', '#scan');
+  if(/^\d{6,14}$/.test(h)) openCode(h);
+  else if(h === 'history' || h === 'about') show(h);
+  else renderRecent();
+})();
+if('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+</script>
+</body>
+</html>
