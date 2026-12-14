@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<meta name="description" content="Σάρωση barcode τροφίμων με βαθμολογία, Nutri-Score, NOVA και πρόσθετα.">
+<meta name="description" content="Σάρωση barcode για τρόφιμα, καλλυντικά, καθαριστικά και άλλα προϊόντα.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Σαρωτής Τροφίμων</title>
+<title>Σαρωτής Προϊόντων</title>
 <style>
 :root{
   --bg:#0b0f14; --card:#131a23; --card2:#18212c; --line:rgba(255,255,255,.07);
@@ -143,6 +143,8 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
   background:#e9eef5;color:#0b0f14;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;
   transition:.25s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.htype{display:inline-block;font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-bottom:6px;color:#cfd8e3}
+.legend h3{margin:6px 0 0;font-size:15px}
 .legend{display:grid;gap:8px;font-size:14px}
 .legend div{display:flex;gap:10px;align-items:center}
 .sw{width:14px;height:14px;border-radius:4px;flex:none}
@@ -153,7 +155,7 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
 <header class="top">
   <button class="iconbtn" id="backBtn" style="display:none" aria-label="Πίσω">←</button>
   <div class="logo" id="logo">✓</div>
-  <h1 id="title">Σαρωτής Τροφίμων</h1>
+  <h1 id="title">Σαρωτής Προϊόντων</h1>
   <button class="iconbtn" id="refreshBtn" style="display:none" aria-label="Ανανέωση">↻</button>
 </header>
 
@@ -197,6 +199,7 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
   <!-- ΙΣΤΟΡΙΚΟ -->
   <section class="view" id="v-history">
     <input class="search" id="histSearch" type="search" placeholder="🔎 Αναζήτηση στο ιστορικό">
+    <div class="chips" id="typeChips"></div>
     <div class="chips" id="chips"></div>
     <div class="card" style="padding:6px"><div id="histList"></div></div>
     <button class="btn block" id="clearAll" style="margin-bottom:12px">🗑️ Διαγραφή ιστορικού</button>
@@ -212,12 +215,13 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
         <div><span class="sw" style="background:var(--mid)"></span><b>25–49</b>&nbsp;Μέτριο</div>
         <div><span class="sw" style="background:var(--bad)"></span><b>0–24</b>&nbsp;Κακό</div>
       </div>
-      <p class="small muted" style="margin-bottom:0">
-        <b>60 βαθμοί</b> από τη διατροφική αξία (Nutri-Score, ή από τα θρεπτικά αν λείπει),
-        <b>30 βαθμοί</b> από τα πρόσθετα (🔴 −15, 🟠 −5) και
-        <b>10 βαθμοί</b> από τον βαθμό επεξεργασίας (NOVA).
-        Αν υπάρχει πρόσθετο υψηλού κινδύνου 🔴, ο βαθμός δεν ξεπερνά το 49.
-      </p>
+      <p class="small muted"><b>🍎 Τρόφιμα:</b> 60 βαθμοί από τη διατροφική αξία (Nutri-Score, ή από τα θρεπτικά αν λείπει),
+        30 από τα πρόσθετα (🔴 −15, 🟠 −5) και 10 από τον βαθμό επεξεργασίας (NOVA).
+        Με πρόσθετο υψηλού κινδύνου 🔴 ο βαθμός δεν ξεπερνά το 49.</p>
+      <p class="small muted"><b>🧴 Καλλυντικά & περιποίηση:</b> ξεκινά από 100 και αφαιρούνται βαθμοί για συστατικά με επιφυλάξεις
+        (🔴 −25, 🟠 −8, αλλεργιογόνα αρώματος −3 το καθένα, έως −12). Με 🔴 συστατικό ο βαθμός δεν ξεπερνά το 49. Ενδεικτικός βαθμός.</p>
+      <p class="small muted" style="margin-bottom:0"><b>🧽 Καθαριστικά & άλλα, 🐾 τροφές κατοικιδίων:</b> δεν δίνεται βαθμός,
+        γιατί δεν υπάρχει δημόσιος κανόνας. Εμφανίζονται τα στοιχεία, οι πιστοποιήσεις και τα συστατικά που θέλουν προσοχή.</p>
     </div>
     <div class="card">
       <h2>Θρεπτικά ανά 100 γρ.</h2>
@@ -225,11 +229,11 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
     </div>
     <div class="card">
       <h2>Δεδομένα</h2>
-      <p class="small muted" style="margin-top:0">Τα προϊόντα έρχονται από την <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ανοιχτή βάση, άδεια ODbL). Αν ένα προϊόν λείπει, μπορείς να το προσθέσεις εκεί.</p>
+      <p class="small muted" style="margin-top:0">Τα προϊόντα έρχονται από τις ανοιχτές βάσεις <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener">Open Beauty Facts</a>, <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener">Open Products Facts</a> και <a href="https://world.openpetfoodfacts.org" target="_blank" rel="noopener">Open Pet Food Facts</a> (άδεια ODbL). Αν ένα προϊόν λείπει, μπορείς να το προσθέσεις εκεί.</p>
       <p class="small muted">Όλα αποθηκεύονται μόνο στο κινητό σου. Δεν υπάρχει λογαριασμός ούτε διακομιστής.</p>
       <div class="small" id="storageInfo"></div>
     </div>
-    <p class="disc">⚠️ Η βαθμολογία βγαίνει από δημόσιους κανόνες (Nutri-Score, NOVA, πρόσθετα) και είναι ενδεικτική. Δεν αποτελεί ιατρική ή διατροφική συμβουλή.</p>
+    <p class="disc">⚠️ Η βαθμολογία βγαίνει από δημόσιους κανόνες (Nutri-Score, NOVA, πρόσθετα, λίστες συστατικών) και είναι ενδεικτική. Δεν αποτελεί ιατρική ή διατροφική συμβουλή.</p>
   </section>
 </main>
 
@@ -344,6 +348,94 @@ function parseAdditives(tags){
   return out.sort((a, b) => b.level - a.level);
 }
 
+
+/* ============ Συστατικά με επιφυλάξεις (καλλυντικά / καθαριστικά) ============ */
+const TYPES = {
+  food:    {e:'🍎', t:'Τρόφιμο',          base:'https://world.openfoodfacts.org',    src:'Open Food Facts'},
+  beauty:  {e:'🧴', t:'Καλλυντικό',       base:'https://world.openbeautyfacts.org',  src:'Open Beauty Facts'},
+  product: {e:'🧽', t:'Καθαριστικό/Άλλο', base:'https://world.openproductsfacts.org',src:'Open Products Facts'},
+  petfood: {e:'🐾', t:'Τροφή κατοικιδίων',base:'https://world.openpetfoodfacts.org', src:'Open Pet Food Facts'}
+};
+const typeOf = p => TYPES[p && p._type] ? p._type : 'food';
+const FA = 'Αλλεργιογόνο αρώματος';
+// [μοτίβο, επίπεδο, όνομα, εξήγηση, επιλογές]  fa: μετράει στο ομαδικό όριο αρωμάτων · only: μόνο για αυτόν τον τύπο
+const CONCERNS = [
+ ['formaldehyde|formalin|φορμαλδε[ϋυ]δη',2,'Φορμαλδεΰδη','Καρκινογόνο και αλλεργιογόνο'],
+ ['dmdm hydantoin',2,'DMDM hydantoin','Απελευθερώνει φορμαλδεΰδη'],
+ ['imidazolidinyl urea',2,'Imidazolidinyl urea','Απελευθερώνει φορμαλδεΰδη'],
+ ['diazolidinyl urea',2,'Diazolidinyl urea','Απελευθερώνει φορμαλδεΰδη'],
+ ['quaternium-15',2,'Quaternium-15','Απελευθερώνει φορμαλδεΰδη'],
+ ['2-bromo-2-nitropropane-1,3-diol|bronopol',2,'Bronopol','Απελευθερώνει φορμαλδεΰδη'],
+ ['sodium hydroxymethylglycinate',2,'Sodium hydroxymethylglycinate','Απελευθερώνει φορμαλδεΰδη'],
+ ['methylchloroisothiazolinone',2,'Methylchloroisothiazolinone','Ισχυρό αλλεργιογόνο επαφής'],
+ ['methylisothiazolinone',2,'Methylisothiazolinone','Ισχυρό αλλεργιογόνο επαφής'],
+ ['propylparaben|butylparaben',2,'Propyl-/Butylparaben','Ύποπτος ενδοκρινικός διαταράκτης'],
+ ['isopropylparaben|isobutylparaben|benzylparaben|pentylparaben|phenylparaben',2,'Απαγορευμένο παραβένιο','Απαγορεύεται στα καλλυντικά της ΕΕ'],
+ ['triclosan',2,'Triclosan','Ύποπτος ενδοκρινικός διαταράκτης'],
+ ['butylphenyl methylpropional|lilial',2,'Lilial','Απαγορεύεται στην ΕΕ από το 2022'],
+ ['hydroxyisohexyl 3-cyclohexene carboxaldehyde|lyral',2,'Lyral','Απαγορευμένο αλλεργιογόνο αρώματος'],
+ ['hydroquinone',2,'Υδροκινόνη','Απαγορεύεται στα καλλυντικά της ΕΕ'],
+ ['cyclotetrasiloxane',2,'Σιλικόνη D4','Περιορισμένη στην ΕΕ'],
+ ['bha|butylated hydroxyanisole',2,'BHA','Πιθανώς καρκινογόνο'],
+ ['p-phenylenediamine|toluene-2,5-diamine',2,'PPD (βαφή μαλλιών)','Ισχυρό αλλεργιογόνο'],
+ ['cyclopentasiloxane|cyclohexasiloxane',1,'Σιλικόνες D5/D6','Ανθεκτικές στο περιβάλλον'],
+ ['methylparaben|ethylparaben',1,'Methyl-/Ethylparaben','Παραβένιο υπό επιτήρηση'],
+ ['benzophenone-3|oxybenzone',1,'Oxybenzone','Φίλτρο UV, ύποπτος ενδοκρινικός διαταράκτης'],
+ ['ethylhexyl methoxycinnamate|octinoxate',1,'Octinoxate','Φίλτρο UV, ύποπτος ενδοκρινικός διαταράκτης'],
+ ['homosalate',1,'Homosalate','Φίλτρο UV, περιορισμένο στην ΕΕ'],
+ ['octocrylene',1,'Octocrylene','Φίλτρο UV υπό διερεύνηση'],
+ ['bht|butylated hydroxytoluene',1,'BHT','Αντιοξειδωτικό υπό διερεύνηση'],
+ ['sodium lauryl sulfate|ammonium lauryl sulfate',1,'Lauryl sulfate','Ερεθιστικό για δέρμα και μάτια'],
+ ['triethanolamine|diethanolamine|cocamide dea|cocamide mea',1,'Αιθανολαμίνες','Μπορεί να σχηματίσουν νιτροζαμίνες'],
+ ['peg-\\d+[\\w-]*',1,'PEG','Πιθανές προσμίξεις (1,4-διοξάνη)'],
+ ['paraffinum liquidum|mineral oil|petrolatum',1,'Ορυκτέλαιο','Πιθανές προσμίξεις'],
+ ['alumin(?:i)?um chlorohydrate|alumin(?:i)?um zirconium[\\w ]*',1,'Άλατα αλουμινίου','Υπό διερεύνηση'],
+ ['talc',1,'Τάλκης','Υπό διερεύνηση'],
+ ['polyethylene|polypropylene|nylon-12|nylon-6|acrylates copolymer|polymethyl methacrylate',1,'Μικροπλαστικά','Επιβαρύνουν το περιβάλλον'],
+ ['benzalkonium chloride|didecyldimethylammonium chloride',1,'Τεταρτοταγές αμμώνιο','Ερεθιστικό'],
+ ['benzisothiazolinone',1,'Benzisothiazolinone','Αλλεργιογόνο επαφής'],
+ ['glutaral|glutaraldehyde',1,'Γλουταραλδεΰδη','Ερεθιστικό, αλλεργιογόνο'],
+ ['parfum|fragrance|perfume|άρωμα|αρώματα',1,'Άρωμα (σύνθεση)','Μπορεί να προκαλέσει αλλεργίες',{fa:1}],
+ ['sodium hypochlorite|υποχλωριώδες νάτριο|χλωρίνη',1,'Χλωρίνη','Διαβρωτικό· μην την αναμειγνύεις με οξέα ή αμμωνία',{only:'product'}],
+ ['ammonia|ammonium hydroxide|αμμωνία',1,'Αμμωνία','Ερεθιστικό· μην την αναμειγνύεις με χλωρίνη',{only:'product'}],
+ ['hydrochloric acid|υδροχλωρικό οξύ',1,'Υδροχλωρικό οξύ','Διαβρωτικό',{only:'product'}],
+ ['sodium hydroxide|potassium hydroxide|υδροξείδιο του (?:νατρίου|καλίου)|καυστική σόδα',1,'Καυστικό αλκάλιο','Διαβρωτικό',{only:'product'}],
+ ['phosphates?|φωσφορικ\\p{L}*',1,'Φωσφορικά','Επιβαρύνουν τα νερά',{only:'product'}],
+ ['optical brighteners?|οπτικ\\p{L}* λευκαντικ\\p{L}*',1,'Οπτικά λευκαντικά','Επιβαρύνουν το περιβάλλον',{only:'product'}],
+ ...['limonene|λιμονένιο','linalool|λιναλοόλη','citral','geraniol','citronellol','eugenol','isoeugenol','coumarin|κουμαρίνη',
+     'hexyl cinnamal','amyl cinnamal','cinnamal','cinnamyl alcohol','benzyl alcohol','benzyl benzoate','benzyl salicylate',
+     'benzyl cinnamate','hydroxycitronellal','alpha-isomethyl ionone','farnesol','anise alcohol','evernia prunastri','evernia furfuracea']
+   .map(x => [x,1,x.split('|')[0].replace(/\b\w/g, c => c.toUpperCase()),FA,{fa:1}])
+].map(([pat,lv,name,why,o]) => ({re:new RegExp('(?<![\\p{L}\\d])(?:' + pat + ')(?![\\p{L}\\d])','iu'), lv, name, why, fa:!!(o&&o.fa), only:o&&o.only}));
+
+function ingrText(p){ return [p.ingredients_text_el, p.ingredients_text].filter(Boolean).join(' \n ').trim(); }
+function flagIngredients(p){
+  const txt = ingrText(p); if(!txt) return [];
+  const t = typeOf(p), out = [], seen = new Set();
+  CONCERNS.forEach(c => {
+    if(c.only && c.only !== t) return;
+    if(seen.has(c.name) || !c.re.test(txt)) return;
+    seen.add(c.name); out.push(c);
+  });
+  return out.sort((a, b) => b.lv - a.lv || a.fa - b.fa);
+}
+function beautyScore(p){
+  if(!ingrText(p)) return {score:null, ...labelOf(null), noData:true};
+  const f = flagIngredients(p);
+  const reds = f.filter(x => x.lv === 2).length, oranges = f.filter(x => x.lv === 1 && !x.fa).length, fa = f.filter(x => x.fa).length;
+  let score = Math.round(100 - reds * 25 - oranges * 8 - Math.min(12, fa * 3));
+  score = Math.max(0, score);
+  const capped = reds > 0 && score > 49; if(capped) score = 49;
+  return {score, ...labelOf(score), reds, oranges, fa, capped};
+}
+const LABELS = {'en:organic':'Βιολογικό','en:eu-organic':'Βιολογικό ΕΕ','en:eu-ecolabel':'EU Ecolabel','en:nordic-swan-ecolabel':'Nordic Swan',
+ 'en:ecocert':'Ecocert','en:cosmos-organic':'COSMOS Organic','en:cosmos-natural':'COSMOS Natural','en:natrue':'NATRUE','en:vegan':'Vegan',
+ 'en:vegetarian':'Χορτοφαγικό','en:cruelty-free':'Cruelty free','en:leaping-bunny':'Leaping Bunny','en:fsc':'FSC','en:fair-trade':'Fairtrade',
+ 'en:gluten-free':'Χωρίς γλουτένη','en:no-preservatives':'Χωρίς συντηρητικά','en:pdo':'ΠΟΠ','en:pgi':'ΠΓΕ','en:green-dot':null,'en:triman':null};
+function labelsOf(p){
+  return (p.labels_tags || []).map(l => l in LABELS ? LABELS[l] : l.replace(/^[a-z]{2}:/, '').replace(/-/g, ' ')).filter(Boolean).slice(0, 12);
+}
+
 /* ============ Θρεπτικά ============ */
 function isDrink(p){
   const c = p.categories_tags || [];
@@ -390,6 +482,12 @@ function ecoOf(p){
   return /^[a-e]$/.test(g) ? g : null;
 }
 function computeScore(p){
+  const t = typeOf(p);
+  if(t === 'beauty') return beautyScore(p);
+  if(t !== 'food') return {score:null, ...labelOf(null)};
+  return foodScore(p);
+}
+function foodScore(p){
   let partial = false;
   // 1) Διατροφή (60)
   let nut = null; const g = gradeOf(p);
@@ -427,6 +525,7 @@ function computeScore(p){
   return {score, ...labelOf(score), nut: nut == null ? null : Math.round(nut), addPts, novaPts, partial, capped, noNut: nut == null};
 }
 function labelOf(s){
+  if(s == null) return {label:'Χωρίς βαθμό', cls:'none', color:'#64748b'};
   if(s >= 75) return {label:'Εξαιρετικό', cls:'ex', color:'var(--ex)'};
   if(s >= 50) return {label:'Καλό', cls:'good', color:'var(--good)'};
   if(s >= 25) return {label:'Μέτριο', cls:'mid', color:'var(--mid)'};
@@ -434,12 +533,13 @@ function labelOf(s){
 }
 
 /* ============ Open Food Facts ============ */
-const OFF = 'https://world.openfoodfacts.org';
+const OFF = TYPES.food.base;
 const FIELDS = ['code','product_name','product_name_el','generic_name','brands','quantity','image_front_url','image_url',
   'image_front_small_url','nutriscore_grade','nutrition_grades','nova_group','ecoscore_grade','environmental_score_grade',
-  'nutriments','additives_tags','categories_tags','allergens_tags','ingredients_text_el','ingredients_text','countries_tags'].join(',');
+  'nutriments','additives_tags','categories_tags','allergens_tags','ingredients_text_el','ingredients_text','countries_tags',
+  'product_type','labels_tags','periods_after_opening'].join(',');
 const ALT_FIELDS = ['code','product_name','product_name_el','brands','image_front_small_url','nutriscore_grade','nutrition_grades',
-  'nova_group','nutriments','additives_tags','categories_tags','ingredients_text'].join(',');
+  'nova_group','nutriments','additives_tags','categories_tags','ingredients_text','ingredients_text_el'].join(',');
 const KEEP_NUT = ['energy-kcal_100g','energy_100g','fat_100g','saturated-fat_100g','carbohydrates_100g','sugars_100g','fiber_100g','proteins_100g','salt_100g','sodium_100g'];
 
 function slim(p){
@@ -458,17 +558,32 @@ async function getJSON(url, ms = 15000){
     return await r.json();
   } finally { clearTimeout(t); }
 }
-async function fetchProduct(code){
+async function fetchFrom(type, code){
   const tries = [code];
   if(code.length === 12) tries.push('0' + code);
   if(code.length === 13 && code.startsWith('0')) tries.push(code.slice(1));
   for(const c of tries){
-    const j = await getJSON(`${OFF}/api/v2/product/${c}.json?fields=${FIELDS}`);
-    if(j && j.product && (j.status === 1 || j.status === 'success' || j.product.code)) return slim({...j.product, code: j.product.code || c});
+    const j = await getJSON(`${TYPES[type].base}/api/v2/product/${c}.json?fields=${FIELDS}`);
+    if(j && j.product && (j.status === 1 || j.status === 'success' || j.product.code)){
+      const pt = j.product.product_type;
+      return slim({...j.product, code: j.product.code || c, _type: TYPES[pt] ? pt : type});
+    }
   }
   return null;
 }
+async function fetchProduct(code){
+  // πρώτα τρόφιμα, μετά οι υπόλοιπες βάσεις μαζί
+  let foodErr = null;
+  try{ const f = await fetchFrom('food', code); if(f) return f; }catch(e){ foodErr = e; }
+  const order = ['beauty', 'product', 'petfood'];
+  const res = await Promise.allSettled(order.map(t => fetchFrom(t, code)));
+  for(const r of res) if(r.status === 'fulfilled' && r.value) return r.value;
+  if(foodErr || res.some(r => r.status === 'rejected')) throw foodErr || new Error('network');
+  return null;
+}
 async function findAlternatives(p, myScore){
+  const type = typeOf(p), base = TYPES[type].base;
+  if(type !== 'food' && type !== 'beauty') return [];
   const cats = (p.categories_tags || []).filter(t => t.startsWith('en:'));
   if(!cats.length) return [];
   const tryCats = cats.slice(-2).reverse();
@@ -477,16 +592,18 @@ async function findAlternatives(p, myScore){
     for(const country of ['en:greece', null]){
       if(found.size >= 5 || calls >= 3) break;
       calls++;
-      const url = `${OFF}/api/v2/search?categories_tags=${encodeURIComponent(cat)}` +
+      const url = `${base}/api/v2/search?categories_tags=${encodeURIComponent(cat)}` +
         (country ? `&countries_tags=${encodeURIComponent(country)}` : '') +
         `&fields=${ALT_FIELDS}&page_size=50&sort_by=popularity_key`;
       let j; try{ j = await getJSON(url, 20000); }catch(e){ continue; }
       (j && j.products || []).forEach(q => {
+        q._type = type;
         if(!q.code || q.code === p.code || found.has(q.code)) return;
         const name = q.product_name_el || q.product_name; if(!name) return;
         const s = computeScore(q);
-        if(s.partial && !gradeOf(q)) return;
-        if(s.score > myScore) found.set(q.code, {code:q.code, name, brands:q.brands || '', img:q.image_front_small_url || '', score:s.score});
+        if(s.score == null) return;
+        if(type === 'food' && s.partial && !gradeOf(q)) return;
+        if(s.score > myScore) found.set(q.code, {code:q.code, type, name, brands:q.brands || '', img:q.image_front_small_url || '', score:s.score});
       });
     }
   }
@@ -516,7 +633,7 @@ function show(view, push = true){
   $('#backBtn').style.display = isP ? '' : 'none';
   $('#refreshBtn').style.display = isP ? '' : 'none';
   $('#logo').style.display = isP ? 'none' : '';
-  $('#title').textContent = isP ? 'Προϊόν' : view === 'history' ? 'Ιστορικό' : view === 'about' ? 'Πληροφορίες' : 'Σαρωτής Τροφίμων';
+  $('#title').textContent = isP ? 'Προϊόν' : view === 'history' ? 'Ιστορικό' : view === 'about' ? 'Πληροφορίες' : 'Σαρωτής Προϊόντων';
   if(view !== 'scan') stopCam();
   if(view === 'history') renderHistory();
   if(view === 'scan') renderRecent();
@@ -564,8 +681,9 @@ async function openCode(raw, opt = {}){
 }
 function renderNotFound(code){
   $('#v-product').innerHTML = `<div class="card empty"><div class="e">🤷</div>
-    <b>Δεν βρέθηκε το προϊόν</b><p class="small">Το barcode <span class="code">${esc(code)}</span> δεν υπάρχει ακόμα στην Open Food Facts.</p>
-    <p class="small"><a href="${OFF}/cgi/product.pl?type=search_or_add&code=${esc(code)}" target="_blank" rel="noopener">Πρόσθεσέ το στην Open Food Facts ↗</a></p>
+    <b>Δεν βρέθηκε το προϊόν</b><p class="small">Barcode: <span class="code">${esc(code)}</span></p>
+    <p class="small">Δεν υπάρχει σε καμία από τις ανοιχτές βάσεις. Πρόσθεσέ το:</p>
+    <div class="tags" style="justify-content:center;margin-bottom:14px">${Object.values(TYPES).map(T => `<a class="tag" href="${T.base}/cgi/product.pl?type=search_or_add&code=${esc(code)}" target="_blank" rel="noopener">${T.e} ${T.t}</a>`).join('')}</div>
     <button class="btn primary" onclick="show('scan')">📷 Νέα σάρωση</button></div>`;
 }
 
@@ -587,45 +705,52 @@ const ALLERG = {'en:gluten':'Γλουτένη','en:milk':'Γάλα','en:eggs':'�
   'en:mustard':'Μουστάρδα','en:sesame-seeds':'Σουσάμι','en:sulphur-dioxide-and-sulphites':'Θειώδη','en:lupin':'Λούπινο'};
 
 function renderProduct(rec){
-  const p = rec.p, s = computeScore(p);
+  const p = rec.p, s = computeScore(p), t = typeOf(p), T = TYPES[t];
   const name = p.product_name_el || p.product_name || p.generic_name || 'Άγνωστο προϊόν';
   const img = p.image_front_url || p.image_url;
+  const isFood = t === 'food';
   const g = gradeOf(p), eco = ecoOf(p), nova = parseInt(p.nova_group, 10);
-  const {drink, rows} = nutrientRows(p);
-  const adds = parseAdditives(p.additives_tags);
+  const {drink, rows} = isFood ? nutrientRows(p) : {drink:false, rows:[]};
+  const adds = isFood ? parseAdditives(p.additives_tags) : [];
+  const flags = isFood ? [] : flagIngredients(p);
   const allergens = (p.allergens_tags || []).map(a => ALLERG[a] || a.replace(/^[a-z]{2}:/, '').replace(/-/g, ' '));
-  const ingr = p.ingredients_text_el || p.ingredients_text;
+  const labels = labelsOf(p);
+  const ingr = ingrText(p);
+  const pao = parseInt(p.periods_after_opening, 10);
   const notes = [];
-  if(s.capped) notes.push('🔴 Περιέχει πρόσθετο υψηλού κινδύνου, οπότε ο βαθμός περιορίζεται στο 49.');
-  if(s.noNut) notes.push('ℹ️ Λείπουν διατροφικά στοιχεία· ο βαθμός είναι κατά προσέγγιση.');
-  else if(s.partial) notes.push('ℹ️ Κάποια στοιχεία λείπουν από την Open Food Facts· ο βαθμός είναι κατά προσέγγιση.');
+  if(s.capped) notes.push(isFood ? '🔴 Περιέχει πρόσθετο υψηλού κινδύνου, οπότε ο βαθμός περιορίζεται στο 49.' : '🔴 Περιέχει συστατικό υψηλού κινδύνου, οπότε ο βαθμός περιορίζεται στο 49.');
+  if(isFood && s.noNut) notes.push('ℹ️ Λείπουν διατροφικά στοιχεία· ο βαθμός είναι κατά προσέγγιση.');
+  else if(isFood && s.partial) notes.push('ℹ️ Κάποια στοιχεία λείπουν από τη βάση· ο βαθμός είναι κατά προσέγγιση.');
+  if(t === 'beauty' && s.score != null) notes.push('ℹ️ Ενδεικτικός βαθμός από τη λίστα συστατικών.');
+
+  let scoreCard;
+  if(s.score != null){
+    const parts = isFood
+      ? `<span>🥗 Διατροφή: <b>${s.nut == null ? '—' : s.nut}</b>/60</span><span>🧪 Πρόσθετα: <b>${s.addPts}</b>/30</span><span>🏭 Επεξεργασία: <b>${s.novaPts}</b>/10</span>`
+      : `<span>🔴 Υψηλού κινδύνου: <b>${s.reds}</b></span><span>🟠 Μέτριου κινδύνου: <b>${s.oranges}</b></span><span>🌸 Αλλεργιογόνα αρώματος: <b>${s.fa}</b></span>`;
+    scoreCard = `<div class="card"><div class="scorebox">${ring(s.score, s.color)}
+      <div><div class="slabel" style="color:${s.color}">${s.label}</div><div class="parts">${parts}</div></div></div>
+      ${notes.map(n => `<div class="note">${n}</div>`).join('')}</div>`;
+  } else {
+    const why = t === 'beauty' ? 'Δεν υπάρχουν συστατικά στη βάση, οπότε δεν βγαίνει βαθμός.'
+      : 'Για αυτή την κατηγορία δεν υπάρχει δημόσιος κανόνας βαθμολόγησης. Δες παρακάτω τα στοιχεία και τα συστατικά που θέλουν προσοχή.';
+    scoreCard = `<div class="card"><div class="row"><span style="font-size:30px">${T.e}</span><div><b>Χωρίς βαθμό</b><div class="small muted">${why}</div></div></div></div>`;
+  }
 
   $('#v-product').innerHTML = `
   <div class="card hero">
-    ${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>🛒</div>'">` : '<div class="ph">🛒</div>'}
+    ${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>${T.e}</div>'">` : `<div class="ph">${T.e}</div>`}
     <div style="min-width:0">
+      <span class="htype">${T.e} ${T.t}</span>
       <h3>${esc(name)}</h3>
       <div class="muted small">${esc([p.brands, p.quantity].filter(Boolean).join(' · '))}</div>
       <div class="code">${esc(p.code)}</div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="scorebox">
-      ${ring(s.score, s.color)}
-      <div>
-        <div class="slabel" style="color:${s.color}">${s.label}</div>
-        <div class="parts">
-          <span>🥗 Διατροφή: <b>${s.nut == null ? '—' : s.nut}</b>/60</span>
-          <span>🧪 Πρόσθετα: <b>${s.addPts}</b>/30</span>
-          <span>🏭 Επεξεργασία: <b>${s.novaPts}</b>/10</span>
-        </div>
-      </div>
-    </div>
-    ${notes.map(n => `<div class="note">${n}</div>`).join('')}
-  </div>
+  ${scoreCard}
 
-  <div class="badges" style="margin-bottom:12px">
+  ${isFood ? `<div class="badges" style="margin-bottom:12px">
     <div class="badge"><div class="l">Nutri-Score</div>${g ? abcde(g) : '<div class="na">Δεν υπάρχει</div>'}</div>
     <div class="badge"><div class="l">NOVA</div>${nova >= 1 && nova <= 4 ? `<span class="nova" style="background:${NOVA_COL[nova]}">${nova}</span>` : '<div class="na">—</div>'}</div>
     <div class="badge"><div class="l">Eco-score</div>${eco ? abcde(eco) : '<div class="na">Δεν υπάρχει</div>'}</div>
@@ -648,20 +773,32 @@ function renderProduct(rec){
         <span class="k"><b>${esc(a.code)}</b> ${a.known ? esc(a.name) : ''}<small>${a.known ? RISK[a.level].t : esc(a.name)}</small></span>
       </div>`).join('')
       : `<div class="nrow"><span>🟢</span><span class="k">${ingr ? 'Χωρίς πρόσθετα' : 'Δεν υπάρχουν στοιχεία για τα συστατικά'}</span></div>`}
-  </div>
+  </div>` : `
+  <div class="card adds">
+    <h2>Συστατικά που θέλουν προσοχή (${flags.length})</h2>
+    ${!ingr ? '<div class="muted small">Δεν υπάρχει λίστα συστατικών στη βάση.</div>'
+      : flags.length ? flags.map(f => `<div class="nrow"><span>${RISK[f.lv].e}</span>
+          <span class="k"><b>${esc(f.name)}</b><small>${esc(f.why)}</small></span></div>`).join('')
+      : '<div class="nrow"><span>🟢</span><span class="k">Δεν βρέθηκαν συστατικά από τη λίστα επιφυλάξεων</span></div>'}
+  </div>`}
 
+  ${pao ? `<div class="card"><div class="row"><span style="font-size:24px">🫙</span><div><b>Μετά το άνοιγμα: ${pao} μήνες</b><div class="small muted">Χρόνος χρήσης αφού ανοιχτεί</div></div></div></div>` : ''}
+  ${labels.length ? `<div class="card"><h2>Πιστοποιήσεις & σήματα</h2><div class="tags">${labels.map(l => `<span class="tag">🏷️ ${esc(l)}</span>`).join('')}</div></div>` : ''}
   ${allergens.length ? `<div class="card"><h2>Αλλεργιογόνα</h2><div class="tags">${allergens.map(a => `<span class="tag">⚠️ ${esc(a)}</span>`).join('')}</div></div>` : ''}
   ${ingr ? `<div class="card"><details><summary>📝 Συστατικά ▾</summary><p>${esc(ingr)}</p></details></div>` : ''}
 
-  <div class="card"><h2>Καλύτερες εναλλακτικές</h2><div id="alts"><div class="loading" style="padding:16px 0"><span class="spin"></span> Αναζήτηση…</div></div></div>
+  ${(t === 'food' || t === 'beauty') ? `<div class="card"><h2>Καλύτερες εναλλακτικές</h2><div id="alts"><div class="loading" style="padding:16px 0"><span class="spin"></span> Αναζήτηση…</div></div></div>` : ''}
 
-  <p class="disc">Πηγή: <a href="${OFF}/product/${esc(p.code)}" target="_blank" rel="noopener">Open Food Facts</a> · αποθηκεύτηκε ${new Date(rec.ts).toLocaleDateString('el-GR')}<br>
-  ⚠️ Ενδεικτική βαθμολογία από δημόσιους κανόνες — όχι ιατρική συμβουλή.</p>`;
+  <p class="disc">Πηγή: <a href="${T.base}/product/${esc(p.code)}" target="_blank" rel="noopener">${T.src}</a> · αποθηκεύτηκε ${new Date(rec.ts).toLocaleDateString('el-GR')}<br>
+  ⚠️ Ενδεικτικές πληροφορίες από δημόσιους κανόνες — όχι ιατρική συμβουλή.</p>`;
 }
 
 async function loadAlts(rec, force){
   const box = () => $('#alts');
   const code = rec.p.code;
+  const tp = typeOf(rec.p);
+  if(tp !== 'food' && tp !== 'beauty'){ return; }
+  if(computeScore(rec.p).score == null){ if(box()) box().innerHTML = '<div class="muted small">Χρειάζονται συστατικά για να βρεθούν εναλλακτικές.</div>'; return; }
   const fresh = rec.alts && rec.altTs && (Date.now() - rec.altTs < 7 * 864e5);
   if(fresh && !force){ renderAlts(rec.alts); return; }
   if(!navigator.onLine){ if(rec.alts) renderAlts(rec.alts); else if(box()) box().innerHTML = '<div class="muted small">Χρειάζεται σύνδεση για εναλλακτικές.</div>'; return; }
@@ -682,9 +819,9 @@ function renderAlts(alts){
 function itemHTML(x, withDel){
   const l = labelOf(x.score);
   return `<div class="item" data-code="${esc(x.code)}">
-    ${x.img ? `<img class="thumb" src="${esc(x.img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'thumb ph\\'>🛒</div>'">` : '<div class="thumb ph">🛒</div>'}
+    ${x.img ? `<img class="thumb" src="${esc(x.img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'thumb ph\\'>${(TYPES[x.type] || TYPES.food).e}</div>'">` : `<div class="thumb ph">${(TYPES[x.type] || TYPES.food).e}</div>`}
     <div class="t"><div class="n">${esc(x.name)}</div><div class="b">${esc(x.brands || '')}${x.date ? ' · ' + x.date : ''}</div></div>
-    <span class="pill" style="background:${l.color}">${x.score}</span>
+    <span class="pill" style="background:${l.color}">${x.score == null ? (TYPES[x.type] || TYPES.food).e : x.score}</span>
     ${withDel ? `<button class="del" data-del="${esc(x.code)}" aria-label="Διαγραφή">✕</button>` : ''}
   </div>`;
 }
@@ -699,18 +836,25 @@ function historyItems(){
   return getHistory().map(c => {
     const r = LS.get(P_KEY(c)); if(!r) return null;
     const p = r.p; const s = computeScore(p).score;
-    return {code: c, name: p.product_name_el || p.product_name || 'Άγνωστο προϊόν', brands: p.brands,
+    return {code: c, type: typeOf(p), name: p.product_name_el || p.product_name || 'Άγνωστο προϊόν', brands: p.brands,
       img: p.image_front_small_url || p.image_front_url, score: s, date: new Date(r.ts).toLocaleDateString('el-GR', {day:'numeric', month:'short'})};
   }).filter(Boolean);
 }
-let filter = 'all';
+let filter = 'all', tfilter = 'all';
 function renderHistory(){
   const all = historyItems(); const q = $('#histSearch').value.trim().toLowerCase();
-  const groups = [['all','Όλα'],['ex','Εξαιρετικό'],['good','Καλό'],['mid','Μέτριο'],['bad','Κακό']];
-  const cnt = k => k === 'all' ? all.length : all.filter(x => labelOf(x.score).cls === k).length;
-  $('#chips').innerHTML = groups.map(([k, t]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${t} · ${cnt(k)}</button>`).join('');
+  const tgroups = [['all','Όλα'], ...Object.entries(TYPES).map(([k, T]) => [k, T.e + ' ' + T.t])];
+  const tcnt = k => k === 'all' ? all.length : all.filter(x => x.type === k).length;
+  $('#typeChips').innerHTML = tgroups.filter(([k]) => k === 'all' || tcnt(k)).map(([k, t]) =>
+    `<button class="chip ${tfilter === k ? 'on' : ''}" data-t="${k}">${t} · ${tcnt(k)}</button>`).join('');
+  $('#typeChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { tfilter = c.dataset.t; renderHistory(); });
+  const byType = all.filter(x => tfilter === 'all' || x.type === tfilter);
+  const groups = [['all','Όλοι οι βαθμοί'],['ex','Εξαιρετικό'],['good','Καλό'],['mid','Μέτριο'],['bad','Κακό'],['none','Χωρίς βαθμό']];
+  const cnt = k => k === 'all' ? byType.length : byType.filter(x => labelOf(x.score).cls === k).length;
+  $('#chips').innerHTML = groups.filter(([k]) => k === 'all' || cnt(k) || filter === k).map(([k, t]) =>
+    `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${t} · ${cnt(k)}</button>`).join('');
   $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filter = c.dataset.f; renderHistory(); });
-  const list = all.filter(x => (filter === 'all' || labelOf(x.score).cls === filter) &&
+  const list = byType.filter(x => (filter === 'all' || labelOf(x.score).cls === filter) &&
     (!q || (x.name + ' ' + (x.brands || '') + ' ' + x.code).toLowerCase().includes(q)));
   const el = $('#histList');
   el.innerHTML = list.length ? list.map(x => itemHTML(x, true)).join('')

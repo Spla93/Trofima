@@ -1,5 +1,5 @@
 // Service worker: η εφαρμογή ανοίγει και χωρίς ίντερνετ
-const CACHE = 'barcode-app-v1';
+const CACHE = 'barcode-app-v2';
 const IMG_CACHE = 'barcode-img-v1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   }
 
   // Εικόνες προϊόντων: πρώτα cache, για να φαίνονται και offline
-  if (url.hostname.startsWith('images.openfoodfacts.')) {
+  if (/^images\.open(food|beauty|products|petfood)facts\./.test(url.hostname)) {
     e.respondWith(
       caches.open(IMG_CACHE).then(async c => {
         const hit = await c.match(req);
