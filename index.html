@@ -39,6 +39,7 @@ main{padding:14px 14px 0;max-width:640px;margin:0 auto}
 .muted{color:var(--muted)} .small{font-size:13px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;
   padding:13px 16px;font-weight:650;cursor:pointer;background:var(--card2);border:1px solid var(--line)}
+a.btn{text-decoration:none;color:inherit}
 .btn.primary{background:linear-gradient(135deg,var(--accent),#10b981);color:#052016;border:0}
 .btn.block{width:100%}
 .row{display:flex;gap:10px;align-items:center}
@@ -144,6 +145,31 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
   transition:.25s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .htype{display:inline-block;font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-bottom:6px;color:#cfd8e3}
+.form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.form input[type=text],.form input:not([type]),.form textarea,.form input[inputmode]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none;font-size:16px}
+.form textarea{min-height:110px;resize:vertical;line-height:1.4}
+.form input:focus,.form textarea:focus{border-color:var(--accent)}
+.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ngrid label{margin:0 0 4px}
+.ocr{font-size:13px;color:var(--muted);margin-top:8px;display:none;align-items:center;gap:8px}
+.ocr.on{display:flex}
+.photoprev{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--card2)}
+.mitem{display:flex;gap:10px;align-items:center;padding:10px 0}
+.mitem+.mitem{border-top:1px solid var(--line)}
+.mitem .t{flex:1;min-width:0}
+.mitem .n{font-weight:600}
+.seg{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.seg button{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:5px 9px;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--text);color:var(--bg);font-weight:650}
+.seg input{width:72px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:14px;text-align:right}
+.res{max-height:280px;overflow:auto;margin-top:8px}
+.res .r{display:flex;justify-content:space-between;gap:10px;padding:10px 6px;border-radius:10px;cursor:pointer}
+.res .r:active{background:var(--card2)}
+.res .r small{color:var(--muted)}
+.kbig{font-size:30px;font-weight:800;line-height:1}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:4px}
+.mealphoto{width:100%;max-height:220px;object-fit:cover;border-radius:16px;display:block;margin-bottom:10px}
 .legend h3{margin:6px 0 0;font-size:15px}
 .legend{display:grid;gap:8px;font-size:14px}
 .legend div{display:flex;gap:10px;align-items:center}
@@ -197,6 +223,10 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
   <section class="view" id="v-product"></section>
 
   <!-- ΙΣΤΟΡΙΚΟ -->
+  <section class="view" id="v-edit"></section>
+
+  <section class="view" id="v-meal"></section>
+
   <section class="view" id="v-history">
     <input class="search" id="histSearch" type="search" placeholder="🔎 Αναζήτηση στο ιστορικό">
     <div class="chips" id="typeChips"></div>
@@ -224,6 +254,10 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
         γιατί δεν υπάρχει δημόσιος κανόνας. Εμφανίζονται τα στοιχεία, οι πιστοποιήσεις και τα συστατικά που θέλουν προσοχή.</p>
     </div>
     <div class="card">
+      <h2>Ανάλυση γεύματος</h2>
+      <p class="small muted" style="margin:0">Τα πιάτα έχουν μέσες τιμές για συνηθισμένες συνταγές. Ο βαθμός ξεκινά από 85: αφαιρούνται βαθμοί για πολλά λιπαρά, κορεσμένα, σάκχαρα, αλάτι, υψηλή ενεργειακή πυκνότητα και πολύ μεγάλο γεύμα, και προστίθενται για φυτικές ίνες, πρωτεΐνη και λαχανικά. Με αλκοόλ ο βαθμός δεν ξεπερνά το 49.</p>
+    </div>
+    <div class="card">
       <h2>Θρεπτικά ανά 100 γρ.</h2>
       <p class="small muted" style="margin:0">Τα όρια 🟢🟠🔴 για λιπαρά, κορεσμένα, σάκχαρα και αλάτι ακολουθούν τα δημόσια όρια «φαναριών» της βρετανικής FSA (άλλα όρια για τα ποτά, ανά 100 ml).</p>
     </div>
@@ -239,6 +273,7 @@ details p{font-size:14px;color:#cdd6e0;margin:10px 0 0}
 
 <nav class="tabbar">
   <button class="tab on" data-tab="scan"><span class="i">📷</span>Σάρωση</button>
+  <button class="tab" data-tab="meal"><span class="i">🍽️</span>Γεύμα</button>
   <button class="tab" data-tab="history"><span class="i">🕘</span>Ιστορικό</button>
   <button class="tab" data-tab="about"><span class="i">ℹ️</span>Πληροφορίες</button>
 </nav>
@@ -566,7 +601,7 @@ async function fetchFrom(type, code){
     const j = await getJSON(`${TYPES[type].base}/api/v2/product/${c}.json?fields=${FIELDS}`);
     if(j && j.product && (j.status === 1 || j.status === 'success' || j.product.code)){
       const pt = j.product.product_type;
-      return slim({...j.product, code: j.product.code || c, _type: TYPES[pt] ? pt : type});
+      return slim({...j.product, code: j.product.code || c, _type: TYPES[pt] ? pt : type, _fromDb: true});
     }
   }
   return null;
@@ -629,21 +664,23 @@ let current = 'scan', currentCode = null;
 function show(view, push = true){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === view));
-  const isP = view === 'product';
-  $('#backBtn').style.display = isP ? '' : 'none';
+  const isP = view === 'product', isE = view === 'edit';
+  $('#backBtn').style.display = (isP || isE) ? '' : 'none';
   $('#refreshBtn').style.display = isP ? '' : 'none';
-  $('#logo').style.display = isP ? 'none' : '';
-  $('#title').textContent = isP ? 'Προϊόν' : view === 'history' ? 'Ιστορικό' : view === 'about' ? 'Πληροφορίες' : 'Σαρωτής Προϊόντων';
+  $('#logo').style.display = (isP || isE) ? 'none' : '';
+  $('#title').textContent = isE ? 'Στοιχεία προϊόντος' : isP ? 'Προϊόν' : view === 'history' ? 'Ιστορικό' : view === 'meal' ? 'Ανάλυση γεύματος' : view === 'about' ? 'Πληροφορίες' : 'Σαρωτής Προϊόντων';
   if(view !== 'scan') stopCam();
   if(view === 'history') renderHistory();
   if(view === 'scan') renderRecent();
   if(view === 'about') renderStorage();
-  if(push && view !== current) history.pushState({view, code: currentCode}, '', isP ? '#' + currentCode : '#' + view);
+  if(view === 'meal') renderMeal();
+  if(push && view !== current) history.pushState({view, code: currentCode}, '', isP ? '#' + currentCode : isE ? '#edit-' + currentCode : '#' + view);
   current = view; window.scrollTo(0, 0);
 }
 window.addEventListener('popstate', e => {
   const st = e.state || {view: 'scan'};
   if(st.view === 'product' && st.code){ openCode(st.code, {push: false}); }
+  else if(st.view === 'edit' && st.code){ openEdit(st.code, false); }
   else show(st.view || 'scan', false);
 });
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
@@ -667,8 +704,11 @@ async function openCode(raw, opt = {}){
   try{
     const p = await fetchProduct(code);
     if(currentCode !== code) return;
-    if(!p){ renderNotFound(code); return; }
-    const rec = saveProduct(p);
+    if(!p){
+      if(cached){ toast('Δεν υπάρχει ακόμα στις βάσεις — κρατάω τα δικά σου στοιχεία'); return; }
+      renderNotFound(code); return;
+    }
+    const rec = saveProduct(cached && cached.p._local ? mergeLocal(p, cached.p) : p);
     if(opt.refresh){ delete rec.alts; LS.set(P_KEY(p.code), rec); }
     touchHistory(p.code); renderProduct(rec); loadAlts(rec, opt.refresh);
     if(opt.refresh) toast('Ενημερώθηκε');
@@ -682,9 +722,12 @@ async function openCode(raw, opt = {}){
 function renderNotFound(code){
   $('#v-product').innerHTML = `<div class="card empty"><div class="e">🤷</div>
     <b>Δεν βρέθηκε το προϊόν</b><p class="small">Barcode: <span class="code">${esc(code)}</span></p>
-    <p class="small">Δεν υπάρχει σε καμία από τις ανοιχτές βάσεις. Πρόσθεσέ το:</p>
-    <div class="tags" style="justify-content:center;margin-bottom:14px">${Object.values(TYPES).map(T => `<a class="tag" href="${T.base}/cgi/product.pl?type=search_or_add&code=${esc(code)}" target="_blank" rel="noopener">${T.e} ${T.t}</a>`).join('')}</div>
-    <button class="btn primary" onclick="show('scan')">📷 Νέα σάρωση</button></div>`;
+    <p class="small">Δεν υπάρχει σε καμία από τις ανοιχτές βάσεις. Βγάλε φωτογραφία την ετικέτα και η εφαρμογή θα το αναλύσει.</p>
+    <button class="btn primary block" onclick="openEdit('${esc(code)}')">📸 Πρόσθεσέ το από την ετικέτα</button>
+    <div class="grid2" style="margin-top:10px">
+      <a class="btn" href="https://www.google.com/search?q=${esc(code)}" target="_blank" rel="noopener">🔎 Google</a>
+      <button class="btn" onclick="show('scan')">📷 Νέα σάρωση</button>
+    </div></div>`;
 }
 
 const NS_COL = {a:'#038141', b:'#85bb2f', c:'#fecb02', d:'#ee8100', e:'#e63e11'};
@@ -741,7 +784,7 @@ function renderProduct(rec){
   <div class="card hero">
     ${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>${T.e}</div>'">` : `<div class="ph">${T.e}</div>`}
     <div style="min-width:0">
-      <span class="htype">${T.e} ${T.t}</span>
+      <span class="htype">${T.e} ${T.t}</span>${p._local ? ' <span class="htype">📱 Δικά σου στοιχεία</span>' : ''}
       <h3>${esc(name)}</h3>
       <div class="muted small">${esc([p.brands, p.quantity].filter(Boolean).join(' · '))}</div>
       <div class="code">${esc(p.code)}</div>
@@ -787,9 +830,18 @@ function renderProduct(rec){
   ${allergens.length ? `<div class="card"><h2>Αλλεργιογόνα</h2><div class="tags">${allergens.map(a => `<span class="tag">⚠️ ${esc(a)}</span>`).join('')}</div></div>` : ''}
   ${ingr ? `<div class="card"><details><summary>📝 Συστατικά ▾</summary><p>${esc(ingr)}</p></details></div>` : ''}
 
+  ${(!ingr || (isFood && !rows.length)) ? `<div class="card"><div class="row" style="margin-bottom:12px"><span style="font-size:26px">🧩</span>
+     <div><b>Λείπουν ${[!ingr ? 'τα συστατικά' : '', isFood && !rows.length ? 'τα θρεπτικά' : ''].filter(Boolean).join(' και ')}</b><div class="small muted">Συμπλήρωσέ τα από φωτογραφία της ετικέτας για ακριβέστερο αποτέλεσμα.</div></div></div>
+     <button class="btn primary block" onclick="openEdit('${esc(p.code)}')">📸 Συμπλήρωσε από την ετικέτα</button></div>` : ''}
+
+  <div class="grid2" style="margin-bottom:12px">
+    <button class="btn" onclick="openEdit('${esc(p.code)}')">✏️ Επεξεργασία</button>
+    ${p._local ? `<button class="btn" onclick="shareToOFF('${esc(p.code)}')">📤 Στείλε στη βάση</button>` : `<a class="btn" href="${T.base}/product/${esc(p.code)}" target="_blank" rel="noopener">🌐 Στη βάση</a>`}
+  </div>
+
   ${(t === 'food' || t === 'beauty') ? `<div class="card"><h2>Καλύτερες εναλλακτικές</h2><div id="alts"><div class="loading" style="padding:16px 0"><span class="spin"></span> Αναζήτηση…</div></div></div>` : ''}
 
-  <p class="disc">Πηγή: <a href="${T.base}/product/${esc(p.code)}" target="_blank" rel="noopener">${T.src}</a> · αποθηκεύτηκε ${new Date(rec.ts).toLocaleDateString('el-GR')}<br>
+  <p class="disc">Πηγή: ${p._local ? (p._fromDb ? `<a href="${T.base}/product/${esc(p.code)}" target="_blank" rel="noopener">${T.src}</a> + δικά σου στοιχεία` : 'δικά σου στοιχεία από την ετικέτα') : `<a href="${T.base}/product/${esc(p.code)}" target="_blank" rel="noopener">${T.src}</a>`} · αποθηκεύτηκε ${new Date(rec.ts).toLocaleDateString('el-GR')}<br>
   ⚠️ Ενδεικτικές πληροφορίες από δημόσιους κανόνες — όχι ιατρική συμβουλή.</p>`;
 }
 
@@ -813,6 +865,506 @@ function renderAlts(alts){
   if(!alts.length){ b.innerHTML = '<div class="muted small">👍 Δεν βρέθηκαν προϊόντα της ίδιας κατηγορίας με καλύτερο βαθμό.</div>'; return; }
   b.innerHTML = alts.map(x => itemHTML(x)).join('');
   bindItems(b);
+}
+
+
+/* ============ Καταχώριση από ετικέτα (OCR) ============ */
+const LOCAL_KEYS = ['product_name_el','brands','quantity','ingredients_text_el','additives_tags','image_front_url','image_front_small_url'];
+function mergeLocal(fetched, local){
+  const m = {...fetched}; let used = false;
+  const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length);
+  LOCAL_KEYS.forEach(k => { if(empty(m[k]) && !empty(local[k])){ m[k] = local[k]; used = true; } });
+  if(!ingrText(fetched) && local.ingredients_text_el){ m.ingredients_text_el = local.ingredients_text_el; m.additives_tags = local.additives_tags; used = true; }
+  const fn = fetched.nutriments || {}, ln = local.nutriments || {};
+  if(Object.keys(fn).length < 3 && Object.keys(ln).length){ m.nutriments = {...ln, ...fn}; used = true; }
+  if(used) m._local = true;
+  return m;
+}
+const deacc = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const ADD_BY_NAME = Object.entries(ADD).filter(([, v]) => v[1].length > 5 && !/άμυλο|Παραβένιο/.test(v[1]))
+  .map(([k, v]) => [deacc(v[1].replace(/\s*\(.*\)/, '')), k]);
+function detectAdditives(text){
+  const tags = new Set(), t = String(text);
+  const re = /(?:^|[^\p{L}\d])[EΕeε]\s?-?\s?(\d{3,4})([a-f])?(?![\d])/gu; let m;
+  while((m = re.exec(t))){ const n = parseInt(m[1], 10); if(n >= 100 && n <= 1521) tags.add('en:e' + m[1] + (m[2] || '')); }
+  const d = deacc(t);
+  ADD_BY_NAME.forEach(([name, code]) => { if(d.includes(name)) tags.add('en:' + code.toLowerCase()); });
+  return [...tags];
+}
+function cleanIngredients(text){
+  let t = String(text).replace(/\r/g, '');
+  const start = t.search(/(συστατικ\S*|ingredi\S*|ingrédients|zutaten|ingredienti)\s*[:：]?/i);
+  if(start > -1) t = t.slice(start).replace(/^\S+\s*[:：]?\s*/, '');
+  const end = t.search(/(μ[εέ]σ[ηή]\s+(?:διατροφ|θρεπτ)|διατροφικ|θρεπτικ|nutrition|αναλυτικ|αν[αά] 100|per 100|φυλ[αά]σσ|αν[αά]λωση κατ[αά]|best before)/i);
+  if(end > 20) t = t.slice(0, end);
+  return t.replace(/-\n/g, '').replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+function parseNutrition(text){
+  let src = String(text); const hi = src.search(/(διατροφικ|θρεπτικ|nutrition|ΔΙΑΤΡΟΦΙΚ|ΘΡΕΠΤΙΚ|ενέργεια|ενεργεια|ΕΝΕΡΓΕΙΑ|energy)/i);
+  if(hi > -1) src = src.slice(hi);
+  const lines = src.split(/\n/).map(l => l.trim()).filter(Boolean);
+  const numAfter = (line, kw) => { const i = line.search(kw); const rest = i > -1 ? line.slice(i) : line;
+    const m = rest.match(/<?\s*(\d+(?:[.,]\d+)?)\s*(?:g|γρ|gr|γ|mg)?/i); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+  const find = (kw, not) => { for(const l of lines){ const d = deacc(l); if(kw.test(d) && !(not && not.test(d))){ const v = numAfter(d, kw); if(v != null) return v; } } return null; };
+  const out = {};
+  const all = lines.join(' ');
+  let m = all.match(/(\d+(?:[.,]\d+)?)\s*kcal/i);
+  if(m) out.kcal = parseFloat(m[1].replace(',', '.'));
+  else if((m = all.match(/(\d+(?:[.,]\d+)?)\s*kj/i))) out.kcal = Math.round(parseFloat(m[1].replace(',', '.')) / 4.184);
+  out.sat = find(/κορεσμ|saturat/);
+  out.fat = find(/λιπαρ|λιπη|\bfat\b|λιπος/, /κορεσμ|saturat|ακορεστ|unsatur|trans/);
+  out.sug = find(/σακχαρ|sugar/);
+  out.carb = find(/υδατανθρακ|carbohydrat/, /σακχαρ|sugar/);
+  out.fib = find(/φυτικ\S*\s*ιν|fibre|fiber/);
+  out.pro = find(/πρωτεϊν|πρωτειν|protein/);
+  out.salt = find(/αλατι|\bsalt\b/);
+  if(out.salt == null){ const na = find(/νατριο|sodium/); if(na != null) out.salt = Math.round(na * 2.5 * 100) / 100; }
+  return out;
+}
+
+let tessWorker = null, tessLoading = null;
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function getTess(onProgress){
+  if(tessWorker) return tessWorker;
+  if(!tessLoading) tessLoading = (async () => {
+    if(!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    tessWorker = await Tesseract.createWorker(['ell', 'eng'], 1, {logger: m => window.__tessLog && window.__tessLog(m)});
+    return tessWorker;
+  })().catch(e => { tessLoading = null; throw e; });
+  return tessLoading;
+}
+async function prepImage(file, max = 1800){
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.35)'; g.drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+async function thumbOf(file){
+  const bmp = await createImageBitmap(file); const S = 240, k = S / Math.max(bmp.width, bmp.height);
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.72);
+}
+async function runOCR(file, statusEl){
+  statusEl.classList.add('on');
+  const set = t => statusEl.innerHTML = `<span class="spin"></span> ${t}`;
+  window.__tessLog = m => {
+    if(m.status === 'recognizing text') set(`Διαβάζω το κείμενο… ${Math.round(m.progress * 100)}%`);
+    else if(/load|initializ/.test(m.status)) set('Φόρτωση αναγνώρισης κειμένου (μόνο την πρώτη φορά)…');
+  };
+  set('Προετοιμασία φωτογραφίας…');
+  try{
+    const img = await prepImage(file);
+    const w = await getTess();
+    const {data} = await w.recognize(img);
+    statusEl.classList.remove('on');
+    return data.text || '';
+  }catch(e){
+    statusEl.innerHTML = '⚠️ Δεν ήταν δυνατή η ανάγνωση. Χρειάζεται σύνδεση την πρώτη φορά· αλλιώς γράψε τα στοιχεία με το χέρι.';
+    return null;
+  }
+}
+
+const NFIELDS = [['kcal','Ενέργεια (kcal)','energy-kcal_100g'],['fat','Λιπαρά (γρ.)','fat_100g'],['sat','Κορεσμένα (γρ.)','saturated-fat_100g'],
+  ['carb','Υδατάνθρακες (γρ.)','carbohydrates_100g'],['sug','Σάκχαρα (γρ.)','sugars_100g'],['fib','Φυτικές ίνες (γρ.)','fiber_100g'],
+  ['pro','Πρωτεΐνες (γρ.)','proteins_100g'],['salt','Αλάτι (γρ.)','salt_100g']];
+let editType = 'food', editThumb = null;
+function openEdit(code, push = true){
+  currentCode = code;
+  const rec = LS.get(P_KEY(code)); const p = rec ? rec.p : {code};
+  editType = typeOf(p); editThumb = null;
+  const n = p.nutriments || {};
+  const nval = k => n[k] != null ? String(n[k]).replace('.', ',') : '';
+  const drink = (p.categories_tags || []).includes('en:beverages');
+  $('#v-edit').innerHTML = `
+  <div class="card form">
+    <h2>Τύπος προϊόντος</h2>
+    <div class="chips" id="eType" style="margin:0">${Object.entries(TYPES).map(([k, T]) => `<button class="chip ${k === editType ? 'on' : ''}" data-k="${k}" type="button">${T.e} ${T.t}</button>`).join('')}</div>
+    <label>Όνομα</label><input id="eName" type="text" value="${esc(p.product_name_el || p.product_name || '')}" placeholder="π.χ. Γιαούρτι στραγγιστό 2%">
+    <div class="grid2"><div><label>Μάρκα</label><input id="eBrand" type="text" value="${esc(p.brands || '')}"></div>
+      <div><label>Ποσότητα</label><input id="eQty" type="text" value="${esc(p.quantity || '')}" placeholder="π.χ. 500 g"></div></div>
+    <label>Φωτογραφία προϊόντος (προαιρετικά)</label>
+    <div class="row"><img id="eThumb" class="photoprev" src="${esc(p.image_front_small_url || p.image_front_url || '')}" alt="" ${p.image_front_small_url || p.image_front_url ? '' : 'style="visibility:hidden"'}>
+      <button class="btn" type="button" id="eFrontBtn">📷 Μπροστινή όψη</button></div>
+  </div>
+
+  <div class="card form">
+    <h2>Συστατικά</h2>
+    <button class="btn primary block" type="button" id="eIngBtn">📸 Φωτογραφία συστατικών</button>
+    <div class="ocr" id="eIngSt"></div>
+    <label>Κείμενο (διόρθωσέ το αν χρειάζεται)</label>
+    <textarea id="eIng" placeholder="Τα συστατικά όπως γράφονται στην ετικέτα…">${esc(ingrText(p))}</textarea>
+  </div>
+
+  <div class="card form" id="eNutCard" style="${editType === 'food' ? '' : 'display:none'}">
+    <h2>Θρεπτικά ανά 100 γρ. / ml</h2>
+    <button class="btn primary block" type="button" id="eNutBtn">📸 Φωτογραφία πίνακα θρεπτικών</button>
+    <div class="ocr" id="eNutSt"></div>
+    <div class="ngrid" style="margin-top:12px">${NFIELDS.map(([id, l, k]) => `<div><label>${l}</label><input id="n_${id}" inputmode="decimal" value="${nval(k)}"></div>`).join('')}</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--text)"><input type="checkbox" id="eDrink" ${drink ? 'checked' : ''} style="width:20px;height:20px"> Είναι ρόφημα (τιμές ανά 100 ml)</label>
+  </div>
+
+  <button class="btn primary block" id="eSave" style="margin-bottom:10px">💾 Αποθήκευση και ανάλυση</button>
+  <p class="disc">Η ανάγνωση γίνεται μέσα στο κινητό σου. Έλεγξε πάντα τα νούμερα — η αναγνώριση κειμένου κάνει λάθη.</p>
+  <input type="file" id="eFile" accept="image/*" hidden>`;
+
+  $('#eType').querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    editType = c.dataset.k; $('#eType').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+    $('#eNutCard').style.display = editType === 'food' ? '' : 'none';
+  });
+  let target = null;
+  const pick = t => { target = t; $('#eFile').click(); };
+  $('#eFrontBtn').onclick = () => pick('front');
+  $('#eIngBtn').onclick = () => pick('ing');
+  $('#eNutBtn').onclick = () => pick('nut');
+  $('#eFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    if(target === 'front'){ editThumb = await thumbOf(f); const im = $('#eThumb'); im.src = editThumb; im.style.visibility = ''; return; }
+    if(target === 'ing'){
+      const txt = await runOCR(f, $('#eIngSt')); if(txt == null) return;
+      const clean = cleanIngredients(txt);
+      if(!clean){ toast('Δεν βρέθηκε κείμενο — δοκίμασε πιο κοντινή, καθαρή φωτογραφία'); return; }
+      $('#eIng').value = clean; toast('✓ Διαβάστηκαν τα συστατικά — έλεγξέ τα');
+      if(editType === 'food'){ const nn = parseNutrition(txt); fillNut(nn, true); }
+    }
+    if(target === 'nut'){
+      const txt = await runOCR(f, $('#eNutSt')); if(txt == null) return;
+      const nn = parseNutrition(txt); const c = fillNut(nn, false);
+      toast(c ? `✓ Βρέθηκαν ${c} τιμές — έλεγξέ τες` : 'Δεν βρέθηκαν τιμές — γράψε τες με το χέρι');
+    }
+  };
+  $('#eSave').onclick = () => saveEdit(code);
+  show('edit', push);
+}
+function fillNut(nn, onlyEmpty){
+  let c = 0;
+  NFIELDS.forEach(([id]) => { const el = $('#n_' + id); if(nn[id] != null && (!onlyEmpty || !el.value)){ el.value = String(nn[id]).replace('.', ','); c++; } });
+  return c;
+}
+function saveEdit(code){
+  const rec = LS.get(P_KEY(code)); const old = rec ? rec.p : {};
+  const name = $('#eName').value.trim(), ing = $('#eIng').value.trim();
+  if(!name && !ing){ toast('Γράψε τουλάχιστον όνομα ή συστατικά'); return; }
+  const p = {...old, code, _type: editType, _local: true};
+  p.product_name_el = name || old.product_name_el || '';
+  p.brands = $('#eBrand').value.trim(); p.quantity = $('#eQty').value.trim();
+  if(ing !== ingrText(old)){ p.ingredients_text_el = ing; delete p.ingredients_text; }
+  p.additives_tags = editType === 'food' ? [...new Set([...(ing === ingrText(old) ? (old.additives_tags || []) : []), ...detectAdditives(ing)])] : (old.additives_tags || []);
+  if(editThumb){ p.image_front_small_url = editThumb; if(!old._fromDb || !old.image_front_url) p.image_front_url = editThumb; }
+  if(editType === 'food'){
+    const n = {...(old.nutriments || {})};
+    NFIELDS.forEach(([id, , k]) => { const v = parseFloat(($('#n_' + id).value || '').replace(',', '.')); if(isFinite(v)) n[k] = v; else delete n[k]; });
+    p.nutriments = n;
+    const cats = (old.categories_tags || []).filter(c => c !== 'en:beverages');
+    if($('#eDrink').checked) cats.push('en:beverages');
+    p.categories_tags = cats;
+  }
+  const r = {p, s: computeScore(p).score, ts: Date.now()};
+  if(rec && rec.alts && typeOf(old) === editType) { r.alts = rec.alts; r.altTs = rec.altTs; }
+  if(!LS.set(P_KEY(code), r)){ toast('Δεν υπάρχει χώρος αποθήκευσης'); return; }
+  touchHistory(code); toast('✓ Αποθηκεύτηκε');
+  history.replaceState({view:'product', code}, '', '#' + code); current = 'product';
+  show('product', false); renderProduct(r); loadAlts(r);
+}
+async function shareToOFF(code){
+  const rec = LS.get(P_KEY(code)); if(!rec) return;
+  const T = TYPES[typeOf(rec.p)];
+  const txt = ingrText(rec.p);
+  try{ if(txt) await navigator.clipboard.writeText(txt); toast(txt ? 'Τα συστατικά αντιγράφηκαν — επικόλλησέ τα εκεί' : 'Άνοιγμα της βάσης…'); }catch(e){}
+  window.open(`${T.base}/cgi/product.pl?type=search_or_add&code=${encodeURIComponent(code)}`, '_blank', 'noopener');
+}
+
+
+/* ============ Ανάλυση γεύματος ============ */
+// ανά 100 γρ.: [όνομα, κατηγορία, μερίδα γρ., kcal, πρωτ., λιπ., κορεσμ., υδατ., σάκχ., ίνες, αλάτι, σήματα]  v=πολλά λαχανικά, a=αλκοόλ
+const DISHES = [
+ ['Μουσακάς','Μαγειρευτά',350,150,6,10,4,9,3,1.5,0.6],
+ ['Παστίτσιο','Μαγειρευτά',350,175,8,9,4.5,15,2.5,1,0.6],
+ ['Γεμιστά με ρύζι','Μαγειρευτά',350,100,2,5,0.8,12,4,2,0.5,'v'],
+ ['Μπριάμ','Μαγειρευτά',300,90,1.5,6.5,1,7,4,2.5,0.5,'v'],
+ ['Φασολάκια λαδερά','Μαγειρευτά',300,85,2,5.5,0.8,7,3,3,0.5,'v'],
+ ['Αρακάς λαδερός','Μαγειρευτά',300,100,4,5,0.8,10,4,4,0.5,'v'],
+ ['Μπάμιες λαδερές','Μαγειρευτά',300,85,2,5.5,0.8,7,3,3,0.5,'v'],
+ ['Σπανακόρυζο','Μαγειρευτά',300,110,3,5,0.8,14,1,2,0.5,'v'],
+ ['Μοσχάρι κοκκινιστό','Μαγειρευτά',250,170,20,9,3,3,2,0.5,0.7],
+ ['Κοτόπουλο κοκκινιστό','Μαγειρευτά',300,150,17,8,2,3,2,0.5,0.6],
+ ['Στιφάδο','Μαγειρευτά',300,150,15,8,2.5,6,3,1,0.6],
+ ['Σουτζουκάκια σμυρνέικα','Μαγειρευτά',300,170,10,11,4,7,3,1,0.8],
+ ['Γιουβέτσι','Μαγειρευτά',400,165,10,7,2.5,16,2,1,0.6],
+ ['Κεφτέδες τηγανητοί','Μαγειρευτά',150,250,15,17,6,9,1,0.7,1],
+ ['Φακές','Όσπρια',350,100,6,3.5,0.5,12,1.5,4,0.5],
+ ['Φασολάδα','Όσπρια',350,95,5,3.5,0.5,11,2,4,0.5],
+ ['Ρεβίθια σούπα','Όσπρια',350,120,6,4.5,0.6,14,1.5,4,0.5],
+ ['Γίγαντες πλακί','Όσπρια',300,130,6,5.5,0.8,14,3,5,0.6],
+ ['Φάβα','Όσπρια',200,130,7,4,0.6,17,1,3,0.5],
+ ['Καλαμάκι χοιρινό (2 τεμ.)','Σχάρα & ψάρι',150,210,26,11,3.5,1,0.5,0,1],
+ ['Πίτα γύρος χοιρινός','Σχάρα & ψάρι',300,230,10,11,3.5,23,2.5,1.5,1.1],
+ ['Πίτα καλαμάκι κοτόπουλο','Σχάρα & ψάρι',300,200,12,8,1.8,21,2.5,1.5,1],
+ ['Μπιφτέκι σχάρας','Σχάρα & ψάρι',200,230,19,16,6,3,0.5,0.3,1],
+ ['Μπριζόλα χοιρινή','Σχάρα & ψάρι',250,230,27,13,4.5,0,0,0,0.6],
+ ['Κοτόπουλο ψητό (μπούτι)','Σχάρα & ψάρι',250,210,25,12,3.3,0,0,0,0.6],
+ ['Στήθος κοτόπουλο σχάρας','Σχάρα & ψάρι',180,160,30,3.5,1,0,0,0,0.5],
+ ['Παϊδάκια αρνίσια','Σχάρα & ψάρι',200,290,24,21,9,0,0,0,0.6],
+ ['Λουκάνικο χωριάτικο','Σχάρα & ψάρι',150,300,14,26,9.5,2,1,0,2.2],
+ ['Σολομός ψητός','Σχάρα & ψάρι',200,200,22,12,2.5,0,0,0,0.3],
+ ['Τσιπούρα / λαβράκι ψητό','Σχάρα & ψάρι',250,140,20,6.5,1.5,0,0,0,0.4],
+ ['Γαύρος τηγανητός','Σχάρα & ψάρι',200,260,18,17,3.5,9,0,0.4,0.8],
+ ['Καλαμαράκια τηγανητά','Σχάρα & ψάρι',200,230,14,13,2,14,0.5,0.5,0.8],
+ ['Γαρίδες σαγανάκι','Σχάρα & ψάρι',300,140,12,8,3,4,2.5,1,1],
+ ['Μακαρόνια με κιμά','Ζυμαρικά & ρύζι',400,150,7,5,2,19,3,1.5,0.5],
+ ['Μακαρόνια με σάλτσα ντομάτας','Ζυμαρικά & ρύζι',350,120,4,2.5,0.4,21,3,1.8,0.4],
+ ['Καρμπονάρα','Ζυμαρικά & ρύζι',350,210,9,11,5,19,1.5,1,0.8],
+ ['Πίλαφι','Ζυμαρικά & ρύζι',250,150,3,3.5,1.5,27,0.2,0.4,0.5],
+ ['Ρύζι λευκό βραστό','Ζυμαρικά & ρύζι',200,130,2.7,0.3,0.1,28,0.1,0.4,0],
+ ['Ριζότο μανιταριών','Ζυμαρικά & ρύζι',350,150,4,6,3,20,1,1,0.6],
+ ['Χωριάτικη σαλάτα','Σαλάτες & συνοδευτικά',300,120,3,10,3.5,4,3,1.5,0.9,'v'],
+ ['Πράσινη σαλάτα με λάδι','Σαλάτες & συνοδευτικά',200,80,1.5,7,1,3,1.5,1.8,0.2,'v'],
+ ['Βραστά χόρτα με λάδι','Σαλάτες & συνοδευτικά',250,70,2.5,5,0.7,4,0.5,3,0.3,'v'],
+ ['Ντάκος','Σαλάτες & συνοδευτικά',250,200,5,12,4,18,2.5,2.5,1],
+ ['Τζατζίκι','Σαλάτες & συνοδευτικά',100,110,4,9,4,4,3.5,0.3,0.6],
+ ['Πατάτες τηγανητές','Σαλάτες & συνοδευτικά',200,300,3.5,15,2,37,0.5,3.5,0.6],
+ ['Πατάτες φούρνου λεμονάτες','Σαλάτες & συνοδευτικά',250,140,2,6,0.9,19,0.7,2,0.5],
+ ['Ψωμί (1 φέτα)','Σαλάτες & συνοδευτικά',40,265,9,3.2,0.7,49,5,2.7,1.2],
+ ['Φέτα (1 κομμάτι)','Σαλάτες & συνοδευτικά',60,265,14,21,14,1,1,0,2.8],
+ ['Σπανακόπιτα','Πίτες & σνακ',200,240,7,14,5,21,1.5,2,1],
+ ['Τυρόπιτα','Πίτες & σνακ',200,320,10,20,9,25,2,1,1.2],
+ ['Κουλούρι Θεσσαλονίκης','Πίτες & σνακ',100,330,10,5,0.8,60,3,3,1.1],
+ ['Τοστ ζαμπόν-τυρί','Πίτες & σνακ',150,270,14,11,6,28,3,1.5,1.6],
+ ['Πίτσα μαργαρίτα (2 κομμάτια)','Fast food',300,250,11,9,4.5,31,3,2,1.3],
+ ['Πίτσα σπέσιαλ (2 κομμάτια)','Fast food',300,270,12,12,5.5,29,3,2,1.6],
+ ['Χάμπουργκερ','Fast food',220,250,13,11,4.5,24,5,1.5,1.2],
+ ['Club sandwich με πατάτες','Fast food',400,260,11,14,3.5,23,2.5,2,1.1],
+ ['Κρέπα σοκολάτα','Fast food',200,300,5,13,6,40,22,2,0.3],
+ ['Γιαούρτι στραγγιστό 2% με μέλι','Πρωινό & φρούτα',200,95,8,1.8,1.2,11,11,0,0.1],
+ ['Βρώμη με γάλα','Πρωινό & φρούτα',250,95,4,2.5,1,14,5,1.5,0.1],
+ ['Αυγά βραστά (2)','Πρωινό & φρούτα',100,145,12.5,10,3,0.7,0.4,0,0.35],
+ ['Ομελέτα με τυρί','Πρωινό & φρούτα',150,210,13,17,7,1,0.7,0,1],
+ ['Φρούτο (μήλο, πορτοκάλι κ.λπ.)','Πρωινό & φρούτα',180,50,0.5,0.2,0,12,10,2.3,0,'v'],
+ ['Ξηροί καρποί (χούφτα)','Πρωινό & φρούτα',30,600,20,52,6,14,4,8,0],
+ ['Μπακλαβάς','Γλυκά',100,430,6,25,9,46,28,2,0.3],
+ ['Γαλακτομπούρεκο','Γλυκά',150,270,5,12,6.5,36,24,0.5,0.3],
+ ['Λουκουμάδες με μέλι','Γλυκά',150,330,4,14,2,47,22,1,0.4],
+ ['Παγωτό (2 μπάλες)','Γλυκά',100,210,3.5,11,7,24,21,0,0.2],
+ ['Σοκολάτα γάλακτος','Γλυκά',40,535,7.5,30,18,58,56,2,0.2],
+ ['Freddo espresso σκέτο','Ροφήματα',200,1,0.1,0,0,0,0,0,0],
+ ['Freddo cappuccino μέτριο','Ροφήματα',300,45,1.7,1.8,1.1,5.5,5.5,0,0.05],
+ ['Αναψυκτικό τύπου cola','Ροφήματα',330,42,0,0,0,10.6,10.6,0,0.01],
+ ['Χυμός πορτοκάλι φυσικός','Ροφήματα',250,45,0.7,0.2,0,10,8.5,0.2,0],
+ ['Μπύρα','Ροφήματα',330,43,0.5,0,0,3.6,0,0,0.01,'a'],
+ ['Κρασί (1 ποτήρι)','Ροφήματα',150,83,0.1,0,0,2.6,0.6,0,0.01,'a']
+].map(([name, cat, g, kcal, pro, fat, sat, carb, sug, fib, salt, f]) =>
+  ({id: 'd:' + name, name, cat, g, n: {kcal, pro, fat, sat, carb, sug, fib, salt}, veg: f === 'v', alc: f === 'a'}));
+
+const RI = {kcal:2000, fat:70, sat:20, carb:260, sug:90, pro:50, salt:6, fib:25};
+const MEAL_KEY = 'bs:meals';
+let meal = {items: [], photo: null};
+let mealQuery = '';
+
+function nutrFromOFF(p){
+  const n = p.nutriments || {};
+  const kcal = num(n['energy-kcal_100g']) ?? (num(n.energy_100g) != null ? num(n.energy_100g) / 4.184 : null);
+  if(kcal == null) return null;
+  let salt = num(n.salt_100g); if(salt == null && num(n.sodium_100g) != null) salt = num(n.sodium_100g) * 2.5;
+  return {kcal, pro: num(n.proteins_100g) || 0, fat: num(n.fat_100g) || 0, sat: num(n['saturated-fat_100g']) || 0, carb: num(n.carbohydrates_100g) || 0,
+          sug: num(n.sugars_100g) || 0, fib: num(n.fiber_100g) || 0, salt: salt || 0};
+}
+function portionOf(p){
+  const sq = parseFloat(p.serving_quantity); if(sq > 0 && sq <= 600) return Math.round(sq);
+  const q = parseFloat(String(p.quantity || '').replace(',', '.')); if(q > 0 && q <= 250) return q;
+  return 100;
+}
+function scannedFoods(){
+  return getHistory().map(c => LS.get(P_KEY(c))).filter(r => r && typeOf(r.p) === 'food').map(r => {
+    const p = r.p, n = nutrFromOFF(p); if(!n) return null;
+    return {id: 'p:' + p.code, name: p.product_name_el || p.product_name || p.code, brand: p.brands || '', cat: '📦 Σκαναρισμένα', g: portionOf(p), n};
+  }).filter(Boolean);
+}
+const MFOODS_KEY = 'bs:mfoods';
+function savedOffFoods(){ return LS.get(MFOODS_KEY, []); }
+let offRes = {q: '', items: [], loading: false, err: false}, offTimer = null;
+async function searchOFF(q){
+  const fields = 'code,product_name,product_name_el,brands,nutriments,serving_quantity,quantity';
+  const base = `${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=${fields}`;
+  const map = j => (j && j.products || []).map(p => {
+    const n = nutrFromOFF(p); const name = p.product_name_el || p.product_name;
+    if(!n || !name || !p.code) return null;
+    return {id: 'o:' + p.code, name, brand: (p.brands || '').split(',')[0], cat: '🌐 Open Food Facts', g: portionOf(p), n};
+  }).filter(Boolean);
+  let items = [];
+  try{ items = map(await getJSON(base + '&tagtype_0=countries&tag_contains_0=contains&tag_0=en%3Agreece', 15000)); }catch(e){}
+  if(items.length < 6){
+    const more = map(await getJSON(base, 15000));
+    const seen = new Set(items.map(i => i.id)); more.forEach(i => { if(!seen.has(i.id)) items.push(i); });
+  }
+  return items.slice(0, 20);
+}
+function scheduleOFF(){
+  clearTimeout(offTimer);
+  const q = mealQuery.trim();
+  if(q.length < 3 || offRes.q === q) return;
+  offTimer = setTimeout(async () => {
+    offRes = {q, items: [], loading: true, err: false}; renderMeal();
+    try{ const items = await searchOFF(q); if(offRes.q === q){ offRes = {q, items, loading: false, err: false}; renderMeal(); } }
+    catch(e){ if(offRes.q === q){ offRes = {q, items: [], loading: false, err: true}; renderMeal(); } }
+  }, 800);
+}
+function mealTotals(items){
+  const t = {kcal:0, pro:0, fat:0, sat:0, carb:0, sug:0, fib:0, salt:0}; let g = 0, vegG = 0, alc = false;
+  items.forEach(it => { Object.keys(t).forEach(k => t[k] += (it.n[k] || 0) * it.g / 100); g += it.g; if(it.veg) vegG += it.g; if(it.alc) alc = true; });
+  return {t, g, vegShare: g ? vegG / g : 0, alc};
+}
+function mealScore(items){
+  if(!items.length) return null;
+  const {t, g, vegShare, alc} = mealTotals(items);
+  const solidG = items.filter(i => !/Ροφήματα/.test(i.cat || '')).reduce((a, i) => a + i.g, 0) || g;
+  const per = k => t[k] / solidG * 100;
+  const tl = (v, lo, hi) => v <= lo ? 0 : v > hi ? 2 : 1;
+  let pen = 0;
+  [[per('fat'),3,17.5],[per('sat'),1.5,5],[per('salt'),0.3,1.5]].forEach(([v, lo, hi]) => { const l = tl(v, lo, hi); pen += l === 2 ? 10 : l ? 4 : 0; });
+  const sl = tl(t.sug / g * 100, 5, 22.5); pen += sl === 2 ? 14 : sl ? 5 : 0;
+  const ed = per('kcal'); pen += ed <= 150 ? 0 : ed <= 250 ? 6 : 14;
+  let bonus = 0;
+  bonus += per('fib') >= 3 ? 6 : per('fib') >= 1.5 ? 3 : 0;
+  bonus += per('pro') >= 8 ? 6 : per('pro') >= 5 ? 3 : 0;
+  bonus += vegShare >= 0.4 ? 6 : vegShare >= 0.2 ? 3 : 0;
+  if(t.kcal > 1100) pen += 10; else if(t.kcal > 850) pen += 5;
+  // όριο ανά γεύμα σε σχέση με την ημερήσια πρόσληψη αναφοράς
+  [['fat',70,0.5],['sat',20,1],['sug',90,1],['salt',6,1]].forEach(([k, ri, w]) => { const r = t[k] / ri; pen += Math.round((r > 0.6 ? 14 : r > 0.45 ? 9 : r > 0.3 ? 4 : 0) * w); });
+  let score = Math.round(Math.max(0, Math.min(100, 85 - pen + bonus)));
+  if(alc && score > 49) score = 49;
+  return {score, ...labelOf(score), alc};
+}
+function mrow(label, v, unit, ri, lv, d = 1){
+  const pct = Math.round(v / ri * 100);
+  const col = lv == null ? 'var(--accent2)' : ['var(--ex)', 'var(--mid)', 'var(--bad)'][lv];
+  return `<div class="nrow" style="display:block"><div class="row"><span>${lv == null ? '⚪' : RISK[lv].e}</span><span class="k">${label}</span>
+    <span class="q">${fmt(v, d)} ${unit}</span><span class="lv">${pct}%</span></div>
+    <div class="bar"><i style="width:${Math.min(100, pct)}%;background:${col}"></i></div></div>`;
+}
+function renderMeal(){
+  const el = $('#v-meal');
+  const q = deacc(mealQuery.trim());
+  const focused = document.activeElement && document.activeElement.id === 'mSearch';
+  const local = [...scannedFoods(), ...savedOffFoods(), ...DISHES];
+  const seenIds = new Set(); const localUniq = local.filter(d => !seenIds.has(d.id) && seenIds.add(d.id));
+  const results = q ? localUniq.filter(d => deacc(d.name + ' ' + (d.brand || '')).includes(q)).slice(0, 25) : [];
+  const offItems = (q && offRes.q === mealQuery.trim()) ? offRes.items.filter(i => !seenIds.has(i.id)) : [];
+  const pool = [...localUniq, ...offItems];
+  const rowHTML = d => `<div class="r" data-add="${esc(d.id)}"><span>${esc(d.name)}${d.brand ? ` <small>· ${esc(d.brand)}</small>` : ''}<br><small>${esc(d.cat)} · ${fmt(d.g, 0)} γρ. · ${fmt(d.n.kcal * d.g / 100, 0)} kcal</small></span><b style="color:var(--accent)">＋</b></div>`;
+  const ms = mealScore(meal.items);
+  const tot = mealTotals(meal.items);
+  const neg = (v, ri, a, b) => { const p = v / ri; return p <= a ? 0 : p > b ? 2 : 1; };
+  const saved = LS.get(MEAL_KEY, []);
+  const today = new Date().toDateString();
+  const todays = saved.filter(m => new Date(m.ts).toDateString() === today);
+  const todayK = todays.reduce((a, m) => a + m.kcal, 0);
+
+  el.innerHTML = `
+  <div class="card">
+    ${meal.photo ? `<img class="mealphoto" src="${meal.photo}" alt="">` : ''}
+    <button class="btn ${meal.photo ? '' : 'primary'} block" id="mPhoto">📸 ${meal.photo ? 'Άλλαξε φωτογραφία' : 'Φωτογραφία πιάτου (προαιρετικά)'}</button>
+    <input type="file" id="mFile" accept="image/*" hidden>
+  </div>
+
+  <div class="card">
+    <h2>Τι έχει το πιάτο;</h2>
+    <input class="search" id="mSearch" type="search" placeholder="🔎 π.χ. μουσακάς, κριτσίνια, γιαούρτι…" value="${esc(mealQuery)}" style="margin-bottom:0">
+    ${q ? `<div class="res">${results.map(rowHTML).join('')}
+      ${offItems.length ? `<div class="small muted" style="padding:10px 6px 2px">🌐 Από την Open Food Facts</div>${offItems.map(rowHTML).join('')}` : ''}
+      ${offRes.loading && offRes.q === mealQuery.trim() ? '<div class="loading" style="padding:12px 0"><span class="spin"></span> Αναζήτηση στην Open Food Facts…</div>' : ''}
+      ${offRes.err && offRes.q === mealQuery.trim() ? '<div class="muted small" style="padding:10px 4px">📡 Δεν ήταν δυνατή η αναζήτηση στην Open Food Facts.</div>' : ''}
+      ${!results.length && !offItems.length && !offRes.loading && offRes.q === mealQuery.trim() && !offRes.err ? '<div class="muted small" style="padding:10px 4px">Δεν βρέθηκε. Δοκίμασε άλλη λέξη ή σκάναρε το προϊόν από την καρτέλα Σάρωση.</div>' : ''}
+      ${mealQuery.trim().length < 3 && !results.length ? '<div class="muted small" style="padding:10px 4px">Γράψε τουλάχιστον 3 γράμματα…</div>' : ''}</div>`
+      : `<div class="chips" style="margin:10px 0 0">${[...new Set(DISHES.map(d => d.cat))].map(c => `<button class="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
+  </div>
+
+  ${meal.items.length ? `<div class="card">
+    <h2>Στο πιάτο (${meal.items.length})</h2>
+    ${meal.items.map((it, i) => `<div class="mitem"><div class="t"><div class="n">${esc(it.name)}</div>
+        <div class="seg">${[['Μικρή',0.7],['Κανονική',1],['Μεγάλη',1.4]].map(([l, f]) => `<button data-i="${i}" data-f="${f}" class="${Math.round(it.base * f) === Math.round(it.g) ? 'on' : ''}">${l}</button>`).join('')}
+        <input inputmode="numeric" data-gi="${i}" value="${Math.round(it.g)}"> <span class="small muted">γρ.</span></div></div>
+        <div style="text-align:right"><b>${fmt(it.n.kcal * it.g / 100, 0)}</b><div class="small muted">kcal</div></div>
+        <button class="del" data-rm="${i}">✕</button></div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="scorebox">${ring(ms.score, ms.color)}
+      <div><div class="slabel" style="color:${ms.color}">${ms.label}</div>
+        <div class="kbig">${fmt(tot.t.kcal, 0)} <span class="small muted" style="font-size:14px;font-weight:500">kcal</span></div>
+        <div class="small muted" style="margin-top:4px">${Math.round(tot.t.kcal / RI.kcal * 100)}% της ημερήσιας ενέργειας</div></div></div>
+    ${ms.alc ? '<div class="note">🍷 Περιέχει αλκοόλ, οπότε ο βαθμός περιορίζεται στο 49.</div>' : ''}
+  </div>
+
+  <div class="card">
+    <h2>Θρεπτικά γεύματος · % ημερήσιας</h2>
+    ${mrow('Πρωτεΐνες', tot.t.pro, 'γρ.', RI.pro, tot.t.pro >= 20 ? 0 : tot.t.pro >= 10 ? 1 : 2)}
+    ${mrow('Λιπαρά', tot.t.fat, 'γρ.', RI.fat, neg(tot.t.fat, RI.fat, .25, .45))}
+    ${mrow('Κορεσμένα', tot.t.sat, 'γρ.', RI.sat, neg(tot.t.sat, RI.sat, .25, .45))}
+    ${mrow('Υδατάνθρακες', tot.t.carb, 'γρ.', RI.carb, null)}
+    ${mrow('Σάκχαρα', tot.t.sug, 'γρ.', RI.sug, neg(tot.t.sug, RI.sug, .2, .4))}
+    ${mrow('Φυτικές ίνες', tot.t.fib, 'γρ.', RI.fib, tot.t.fib >= 8 ? 0 : tot.t.fib >= 4 ? 1 : 2)}
+    ${mrow('Αλάτι', tot.t.salt, 'γρ.', RI.salt, neg(tot.t.salt, RI.salt, .25, .45), 2)}
+    <p class="small muted" style="margin:10px 0 0">Ποσοστά σε σχέση με τις ημερήσιες προσλήψεις αναφοράς της ΕΕ για ενήλικα (2.000 kcal).</p>
+  </div>
+  <div class="grid2" style="margin-bottom:12px">
+    <button class="btn" id="mClear">🗑️ Καθαρισμός</button>
+    <button class="btn primary" id="mSave">💾 Αποθήκευση</button>
+  </div>` : `<div class="card empty" style="padding:22px 12px"><div class="e">🍽️</div>Πρόσθεσε τα φαγητά του πιάτου για να δεις την ανάλυση.</div>`}
+
+  <div class="card">
+    <h2>Αποθηκευμένα γεύματα · σήμερα ${fmt(todayK, 0)} kcal</h2>
+    ${saved.length ? saved.slice(0, 15).map(m => { const l = labelOf(m.score); return `<div class="item" data-meal="${m.id}">
+        ${m.photo ? `<img class="thumb" src="${m.photo}" alt="" style="object-fit:cover">` : '<div class="thumb ph">🍽️</div>'}
+        <div class="t"><div class="n">${esc(m.items.map(i => i.name).join(', '))}</div>
+        <div class="b">${new Date(m.ts).toLocaleString('el-GR', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} · ${fmt(m.kcal, 0)} kcal</div></div>
+        <span class="pill" style="background:${l.color}">${m.score}</span>
+        <button class="del" data-mdel="${m.id}">✕</button></div>`; }).join('')
+      : '<div class="muted small">Δεν έχεις αποθηκεύσει ακόμα γεύματα.</div>'}
+  </div>
+  <p class="disc">⚠️ Οι τιμές είναι μέσοι όροι για συνηθισμένες συνταγές και μερίδες — η πραγματική σύσταση διαφέρει. Δεν αποτελεί ιατρική ή διατροφική συμβουλή.</p>`;
+
+  // συμβάντα
+  $('#mPhoto').onclick = () => $('#mFile').click();
+  $('#mFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    try{ meal.photo = await thumbOf(f); renderMeal(); }catch(err){ toast('Δεν διαβάστηκε η φωτογραφία'); } };
+  const si = $('#mSearch');
+  si.oninput = () => { mealQuery = si.value; const pos = si.selectionStart; renderMeal(); const n = $('#mSearch'); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} scheduleOFF(); };
+  if(focused){ si.focus(); const L = si.value.length; try{ si.setSelectionRange(L, L); }catch(e){} }
+  el.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
+    const c = b.dataset.cat;
+    el.querySelector('.chips').outerHTML = `<div class="res">${DISHES.filter(d => d.cat === c).map(d => `<div class="r" data-add="${esc(d.id)}"><span>${esc(d.name)}<br><small>μερίδα ${fmt(d.g, 0)} γρ. · ${fmt(d.n.kcal * d.g / 100, 0)} kcal</small></span><b style="color:var(--accent)">＋</b></div>`).join('')}</div>`;
+    bindAdd();
+  });
+  function bindAdd(){
+    el.querySelectorAll('[data-add]').forEach(r => r.onclick = () => {
+      const d = pool.find(x => x.id === r.dataset.add); if(!d) return;
+      meal.items.push({id: d.id, name: d.name, cat: d.cat, base: d.g, g: d.g, n: {...d.n}, veg: !!d.veg, alc: !!d.alc});
+      if(d.id.startsWith('o:')){ const sv = savedOffFoods().filter(x => x.id !== d.id); sv.unshift({...d, cat: '⭐ Πρόσφατα'}); LS.set(MFOODS_KEY, sv.slice(0, 100)); }
+      mealQuery = ''; renderMeal(); toast('＋ ' + d.name);
+    });
+  }
+  bindAdd();
+  el.querySelectorAll('.seg button').forEach(b => b.onclick = () => { const it = meal.items[b.dataset.i]; it.g = Math.round(it.base * parseFloat(b.dataset.f)); renderMeal(); });
+  el.querySelectorAll('[data-gi]').forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if(v > 0 && v < 3000){ meal.items[inp.dataset.gi].g = v; } renderMeal(); });
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { meal.items.splice(+b.dataset.rm, 1); renderMeal(); });
+  if($('#mClear')) $('#mClear').onclick = () => { meal = {items: [], photo: null}; renderMeal(); };
+  if($('#mSave')) $('#mSave').onclick = () => {
+    const sc = mealScore(meal.items), tt = mealTotals(meal.items);
+    const list = LS.get(MEAL_KEY, []);
+    list.unshift({id: Date.now().toString(36), ts: Date.now(), photo: meal.photo, score: sc.score, kcal: Math.round(tt.t.kcal),
+      items: meal.items.map(i => ({id:i.id, name:i.name, cat:i.cat, base:i.base, g:i.g, n:i.n, veg:i.veg, alc:i.alc}))});
+    if(!LS.set(MEAL_KEY, list.slice(0, 200))){ toast('Δεν υπάρχει χώρος αποθήκευσης'); return; }
+    meal = {items: [], photo: null}; toast('✓ Το γεύμα αποθηκεύτηκε'); renderMeal(); window.scrollTo(0, document.body.scrollHeight);
+  };
+  el.querySelectorAll('[data-meal]').forEach(it => it.onclick = e => {
+    const d = e.target.closest('[data-mdel]');
+    const list = LS.get(MEAL_KEY, []);
+    if(d){ e.stopPropagation(); LS.set(MEAL_KEY, list.filter(m => m.id !== d.dataset.mdel)); toast('Διαγράφηκε'); renderMeal(); return; }
+    const m = list.find(x => x.id === it.dataset.meal); if(!m) return;
+    meal = {items: m.items.map(i => ({...i})), photo: m.photo};
+    LS.set(MEAL_KEY, list.filter(x => x.id !== m.id));
+    toast('Άνοιξε για επεξεργασία — πάτα ξανά Αποθήκευση'); renderMeal(); window.scrollTo(0, 0);
+  });
 }
 
 /* ============ Λίστες ============ */
@@ -978,7 +1530,8 @@ document.addEventListener('visibilitychange', () => { if(document.hidden) stopCa
   const h = location.hash.slice(1);
   history.replaceState({view: 'scan'}, '', '#scan');
   if(/^\d{6,14}$/.test(h)) openCode(h);
-  else if(h === 'history' || h === 'about') show(h);
+  else if(/^edit-\d{6,14}$/.test(h)) openCode(h.slice(5));
+  else if(h === 'history' || h === 'about' || h === 'meal') show(h);
   else renderRecent();
 })();
 if('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
